@@ -84,9 +84,14 @@ export function validateAndRepairSetup(
             styleNote: item.styleNote || baseItem.sectionTitle,
           });
         } else {
+          const reason =
+            isFormula && /abs|traction control/i.test(item.label)
+              ? "ABS / TC are strictly prohibited on modern Formula cars by regulation."
+              : `Parameter "${item.label}" is not an authentic control in ${ctx.game}. Rejected.`;
+
           rejected.push({
             param: item.label,
-            reason: `Parameter "${item.label}" is not an authentic control in ${ctx.game}. Rejected.`,
+            reason,
           });
         }
         continue;

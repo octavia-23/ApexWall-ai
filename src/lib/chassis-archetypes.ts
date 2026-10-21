@@ -672,8 +672,11 @@ export function detectChassisArchetype(carName: string, game?: string): ChassisA
 
   // 2. Modern Formula / Open-Wheel
   if (
-    /(sf70h|sf15t|sf23|superformula|formula_hybrid|vrc_formula|rss_formula|rss_supreme|indycar|f1_20|f1_21|f1_22|f1_23|f1_24|f1_25)/i.test(raw) ||
-    (/(formula|openwheel|single_seater|f1)/i.test(raw) && /(hybrid|modern|202|201|halo)/i.test(raw)) ||
+    /(sf70h|sf15t|sf23|sf-2[0-9]|sf2[0-9]|f1-75|superformula|formula_hybrid|vrc_formula|rss_formula|rss_supreme|indycar|f1_2[0-9]|f1-2[0-9]|f12[0-9])/i.test(raw) ||
+    /(amr2[0-9]|amr_2[0-9]|amr-[0-9]|rb1[6-9]|rb2[0-9]|w1[0-5]|mcl3[0-9]|mcl60|fw4[0-9]|c4[0-9]|vf-2[0-9]|vf2[0-9]|a52[0-9]|vcarb|alphatauri)/i.test(raw) ||
+    (/(formula|openwheel|single_seater|f1|grand_prix)/i.test(raw) && /(hybrid|modern|202|201|halo|v6)/i.test(raw)) ||
+    (/(aston|ferrari|red_bull|redbull|mercedes|mclaren|williams|haas|sauber|alpine|racing_point|alphatauri|toro_rosso)/i.test(raw) && /(f1|formula|amr2|rb2|w1|mcl|sf2|c4|fw4|vf2|a52)/i.test(raw)) ||
+    (/amr25|amr_25|amr-25/i.test(raw)) ||
     (raw.includes("hybrid") && raw.includes("formula"))
   ) {
     return CHASSIS_ARCHETYPES.formula_modern;

@@ -4,6 +4,7 @@ import { getGameSetupProfile } from "../game-setup-profiles";
 import { detectChassisArchetype, getCalibratedAdaptiveSetup } from "../chassis-archetypes";
 import { getCircuitAeroProfile } from "../circuit-aero-profiles";
 import { parseNumericValue, findParameterDefinition, getAuthoritativeCatalog } from "./parameter-catalog";
+import { calibrateSliderDefaultValue } from "../ac-mod-parser";
 
 /**
  * ============================================================================
@@ -83,7 +84,13 @@ export function buildBaselineSetup(
     for (const s of customModProfile.sliders) {
       const cat = (s.category || "GENERAL").toUpperCase();
       if (!secMap.has(cat)) secMap.set(cat, []);
-      const val = s.defaultValue !== undefined ? s.defaultValue : s.min;
+      const val = typeof s.defaultValue === "number" && (s.defaultValue !== 0 || !/WING/i.test(s.key + s.name))
+        ? s.defaultValue
+        : calibrateSliderDefaultValue(s.key, s.name, s.min, s.max, s.step, {
+            trackName: track,
+            idealTyrePressures: customModProfile.idealTyrePressures,
+            carName: car,
+          });
       const formatted = s.unit ? `${val} ${s.unit}` : `${val}`;
       secMap.get(cat)!.push({ label: s.name, value: formatted });
     }

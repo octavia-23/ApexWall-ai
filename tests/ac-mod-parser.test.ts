@@ -3,6 +3,7 @@ import {
   deriveACDKey,
   decryptACDataArchive,
   parseACSetupINI,
+  calibrateSliderDefaultValue,
 } from "@/lib/ac-mod-parser";
 
 describe("Assetto Corsa Mod Ingestor & ACD Decryption Engine", () => {
@@ -215,14 +216,79 @@ STEP=10000
       expect(result.hasAcdOnly).toBe(false);
 
       expect(result.sliders.length).toBe(3);
-      expect(result.sliders.find((s) => s.key === "WING_1")?.name).toBe("Front Wing");
-      expect(result.sliders.find((s) => s.key === "WING_2")?.name).toBe("Rear Wing");
-      expect(result.sliders.find((s) => s.key === "ARB_FRONT")?.name).toBe("Front ARB");
+      const fwSlider = result.sliders.find((s) => s.key === "WING_1");
+      const rwSlider = result.sliders.find((s) => s.key === "WING_2");
+      const arbSlider = result.sliders.find((s) => s.key === "ARB_FRONT");
+
+      expect(fwSlider?.name).toBe("Front Wing");
+      expect(rwSlider?.name).toBe("Rear Wing");
+      expect(arbSlider?.name).toBe("Front ARB");
+
+      // Verify that un-positioned wings in decrypted ACD setup.ini do NOT default to 0 or undefined
+      expect(fwSlider?.defaultValue).toBeDefined();
+      expect(fwSlider?.defaultValue).toBeGreaterThan(5);
+      expect(rwSlider?.defaultValue).toBeDefined();
+      expect(rwSlider?.defaultValue).toBeGreaterThan(5);
 
       expect(result.aeroWings?.length).toBe(3);
       expect(result.aeroWings?.[0].name).toBe("BODY");
       expect(result.aeroWings?.[1].name).toBe("FRONT");
       expect(result.aeroWings?.[2].name).toBe("REAR");
+    });
+  });
+
+  describe("calibrateSliderDefaultValue", () => {
+    it("calibrates aerodynamic wings to track downforce demands instead of defaulting to 0", () => {
+      // Silverstone: High-speed medium-high downforce circuit
+      const fwSilverstone = calibrateSliderDefaultValue("WING_1", "Front Wing", 0, 16, 1, {
+        trackName: "Silverstone",
+        carName: "Aston Martin AMR25",
+      });
+      const rwSilverstone = calibrateSliderDefaultValue("WING_2", "Rear Wing", 0, 16, 1, {
+        trackName: "Silverstone",
+        carName: "Aston Martin AMR25",
+      });
+
+      expect(fwSilverstone).toBe(11); // 0 + 16 * (0.75 * 0.92) = 11.04 -> 11
+      expect(rwSilverstone).toBe(12); // 0 + 16 * 0.75 = 12
+
+      // Monza: Super-low downforce temple of speed
+      const fwMonza = calibrateSliderDefaultValue("WING_1", "Front Wing", 0, 16, 1, {
+        trackName: "Monza",
+      });
+      const rwMonza = calibrateSliderDefaultValue("WING_2", "Rear Wing", 0, 16, 1, {
+        trackName: "Monza",
+      });
+      expect(fwMonza).toBe(3);
+      expect(rwMonza).toBe(3);
+
+      // Monaco: Maximum downforce street circuit
+      const fwMonaco = calibrateSliderDefaultValue("WING_1", "Front Wing", 0, 16, 1, {
+        trackName: "Monaco",
+      });
+      const rwMonaco = calibrateSliderDefaultValue("WING_2", "Rear Wing", 0, 16, 1, {
+        trackName: "Monaco",
+      });
+      expect(fwMonaco).toBe(13);
+      expect(rwMonaco).toBe(14);
+    });
+
+    it("calibrates tyre pressures from tyre.ini ideals or realistic formula baselines", () => {
+      const flPresWithIdeal = calibrateSliderDefaultValue("PRESSURE_LF", "Front Left", 15, 35, 0.1, {
+        idealTyrePressures: { front: 26.5, rear: 25.0 },
+      });
+      expect(flPresWithIdeal).toBe(23.5); // 26.5 - 3.0 = 23.5
+
+      const flPresFallback = calibrateSliderDefaultValue("PRESSURE_LF", "Front Left", 15, 35, 0.5);
+      expect(flPresFallback).toBe(23.5);
+
+      const rrPresFallback = calibrateSliderDefaultValue("PRESSURE_RR", "Rear Right", 15, 35, 0.5);
+      expect(rrPresFallback).toBe(22.0);
+    });
+
+    it("calibrates brake bias to 55%", () => {
+      const bias = calibrateSliderDefaultValue("FRONT_BIAS", "Brake Bias", 45, 65, 0.5);
+      expect(bias).toBe(55.0);
     });
   });
 });

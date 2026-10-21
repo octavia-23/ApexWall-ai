@@ -1,5 +1,6 @@
 import { ParameterDefinition, ParameterRuleSource } from "./types";
 import { detectChassisArchetype } from "../chassis-archetypes";
+import { calibrateSliderDefaultValue } from "../ac-mod-parser";
 
 /**
  * ============================================================================
@@ -910,7 +911,12 @@ export function buildModParameterCatalog(customModProfile: any): ParameterDefini
     const min = typeof s.min === "number" ? s.min : 0;
     const max = typeof s.max === "number" ? s.max : 100;
     const step = typeof s.step === "number" && s.step > 0 ? s.step : 1;
-    const def = typeof s.defaultValue === "number" ? s.defaultValue : min;
+    const def = typeof s.defaultValue === "number"
+      ? s.defaultValue
+      : calibrateSliderDefaultValue(s.key, s.name, min, max, step, {
+          carName: customModProfile?.name || customModProfile?.carId,
+          idealTyrePressures: customModProfile?.idealTyrePressures,
+        });
 
     return {
       id: s.key || s.name,

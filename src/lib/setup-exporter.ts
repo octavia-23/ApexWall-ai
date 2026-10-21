@@ -721,7 +721,7 @@ export function generateAssettoCorsaINI(ctx: SetupExportContext): string {
 
     return `[ABOUT]
 AUTHOR=APEXWALL AI
-DESCRIPTION=${ctx.summary ? ctx.summary.replace(/[\\r\\n]+/g, " ") : "Championship Calibrated Baseline"}
+DESCRIPTION=${ctx.summary ? ctx.summary.replace(/\r?\n/g, " ") : "Championship Calibrated Baseline"}
 
 [ABS]
 VALUE=${abs}
@@ -1025,6 +1025,12 @@ VERSION=0.3.0-preview342
   let fWing = Math.round(rawFWing);
   let rWing = Math.round(rawRWing);
 
+  // Enforce downforce safety floor: open-wheel and prototype race cars never run 0 wing downforce
+  if (archetype.id.startsWith("formula") || archetype.id === "prototype") {
+    if (fWing <= 0) fWing = defaultFWing;
+    if (rWing <= 0) rWing = defaultRWing;
+  }
+
   // Guarantee anti-drag wing protection on low-downforce circuits like Spa and Monza
   if (aeroProfile.tier === "super_low") {
     if (archetype.id === "formula_modern") {
@@ -1138,7 +1144,7 @@ VALUE=${rWing}
 ; Track: ${ctx.track}
 ; Archetype: ${archetype.displayName} (${archetype.description})
 ; Generated: ${new Date().toISOString()}
-; Summary: ${ctx.summary ? ctx.summary.replace(/[\\r\\n]+/g, " ") : "Calibrated baseline by ApexWall AI."}
+; Summary: ${ctx.summary ? ctx.summary.replace(/\r?\n/g, " ") : "Calibrated baseline by ApexWall AI."}
 ; ==============================================================================
 
 [CAR]

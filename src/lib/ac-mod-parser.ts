@@ -108,6 +108,125 @@ function parseSimpleINI(iniText: string): Record<string, Record<string, string>>
 }
 
 /**
+ * Calculates a physically grounded default value for any Assetto Corsa garage slider
+ * when setup.ini omits an explicit POS= parameter.
+ * Prevents unphysical bottoming out (such as 0 Front Wing / 0 Rear Wing or 15 psi cold pressures).
+ */
+export function calibrateSliderDefaultValue(
+  sliderKey: string,
+  sliderName: string,
+  min: number,
+  max: number,
+  step: number = 1,
+  modContext?: {
+    idealTyrePressures?: { front?: number; rear?: number };
+    trackName?: string;
+    carName?: string;
+  }
+): number {
+  const key = sliderKey.toUpperCase();
+  const name = sliderName.toUpperCase();
+  const stepSize = step > 0 ? step : 1;
+  const snap = (v: number) => {
+    const clamped = Math.max(min, Math.min(max, v));
+    const steps = Math.round((clamped - min) / stepSize);
+    return min + steps * stepSize;
+  };
+
+  // 1. Aerodynamic Wings (Front Wing, Rear Wing, Splitter)
+  const isFrontWing = /FRONT.*WING|SPLITTER/i.test(name) || (/WING_0/i.test(key) && !/REAR/i.test(name));
+  const isRearWing = /REAR.*WING/i.test(name) || /WING_2/i.test(key) || (/WING_1/i.test(key) && !/FRONT|SPLITTER/i.test(name));
+
+  if (isFrontWing || isRearWing) {
+    const rawTrack = (modContext?.trackName || "").toLowerCase();
+    let downforceFraction = 0.65; // default medium-high downforce (safe for GP circuits)
+
+    if (/(monza|lemans|le_mans|sarthe|daytona|talladega|avus)/i.test(rawTrack)) {
+      downforceFraction = 0.20; // super low
+    } else if (/(spa|baku|spielberg|red_bull|montreal|vegas|bathurst)/i.test(rawTrack)) {
+      downforceFraction = 0.35; // low
+    } else if (/(sepang|shanghai|bahrain|sakhir)/i.test(rawTrack)) {
+      downforceFraction = 0.55; // medium-efficiency
+    } else if (/(silverstone|copse|maggotts|becketts|suzuka|cota|americas|losail|qatar|road_america)/i.test(rawTrack)) {
+      downforceFraction = 0.75; // medium-high (Silverstone)
+    } else if (/(monaco|hungaroring|singapore|zandvoort|brands|laguna)/i.test(rawTrack)) {
+      downforceFraction = 0.90; // high
+    }
+
+    if (isFrontWing) {
+      // Front wing target slightly lower than rear to maintain positive rear yaw stability
+      return snap(min + (max - min) * (downforceFraction * 0.92));
+    } else {
+      // Rear wing target provides necessary normal force
+      return snap(min + (max - min) * downforceFraction);
+    }
+  }
+
+  // 2. Tyre Pressures
+  if (/PRESSURE/i.test(key + name)) {
+    const isFront = /LF|RF|FRONT/i.test(key + name);
+    const ideal = isFront ? modContext?.idealTyrePressures?.front : modContext?.idealTyrePressures?.rear;
+    if (ideal && ideal > 0) {
+      // Cold target = ideal hot operating pressure - 3.0 psi
+      return snap(ideal - 3.0);
+    }
+    // High-performance single seater / modern formula default: ~23.5 front, ~22.0 rear
+    const fallbackPressure = isFront ? 23.5 : 22.0;
+    return snap(fallbackPressure);
+  }
+
+  // 3. Brake Bias
+  if (/BIAS/i.test(key + name)) {
+    // Standard race car front brake bias: 54% - 56% front
+    return snap(55.0);
+  }
+
+  // 4. Differential Lock
+  if (/DIFF.*POWER/i.test(key + name)) {
+    return snap(48.0);
+  }
+  if (/DIFF.*COAST/i.test(key + name)) {
+    return snap(55.0);
+  }
+  if (/DIFF.*PRELOAD/i.test(key + name)) {
+    return snap(40.0);
+  }
+
+  // 5. Anti-Roll Bars
+  if (/ARB.*FRONT/i.test(key + name)) {
+    return snap(min + (max - min) * 0.55);
+  }
+  if (/ARB.*REAR/i.test(key + name)) {
+    return snap(min + (max - min) * 0.35);
+  }
+
+  // 6. Suspension Wheel Rates / Springs
+  if (/SPRING_RATE_HF|WHEEL.*RATE.*HF/i.test(key + name)) {
+    return snap(min + (max - min) * 0.60);
+  }
+  if (/SPRING_RATE_HR|WHEEL.*RATE.*HR/i.test(key + name)) {
+    return snap(min + (max - min) * 0.40);
+  }
+  if (/SPRING_RATE_L[FR]|WHEEL.*RATE.*FRONT/i.test(key + name)) {
+    return snap(min + (max - min) * 0.50);
+  }
+  if (/SPRING_RATE_L[RR]|WHEEL.*RATE.*REAR/i.test(key + name)) {
+    return snap(min + (max - min) * 0.45);
+  }
+
+  // 7. Pushrods / Ride Heights
+  if (/ROD_LENGTH_L[FR]|HEIGHT.*FRONT/i.test(key + name)) {
+    return snap(min + (max - min) * 0.40);
+  }
+  if (/ROD_LENGTH_L[RR]|HEIGHT.*REAR/i.test(key + name)) {
+    return snap(min + (max - min) * 0.55);
+  }
+
+  // 8. General: Centered around mid-point
+  return snap(min + (max - min) * 0.50);
+}
+
+/**
  * Derives the Assetto Corsa 8-octet decryption key from the car folder name.
  */
 export function deriveACDKey(folderName: string): string {
@@ -365,6 +484,13 @@ export async function parseAssettoCorsaModZip(file: File): Promise<AssettoCorsaM
         const help = fields["HELP"];
 
         if (!isNaN(min) && !isNaN(max)) {
+          const calibratedDefault = pos !== undefined
+            ? pos
+            : calibrateSliderDefaultValue(secName, name, min, max, step, {
+                idealTyrePressures: idealTyres,
+                carName,
+              });
+
           sliders.push({
             key: secName,
             name,
@@ -372,7 +498,7 @@ export async function parseAssettoCorsaModZip(file: File): Promise<AssettoCorsaM
             min,
             max,
             step: step || 1,
-            defaultValue: pos,
+            defaultValue: calibratedDefault,
             help: help || undefined,
           });
         }
@@ -456,6 +582,13 @@ export async function parseAssettoCorsaModZip(file: File): Promise<AssettoCorsaM
             const help = fields["HELP"];
 
             if (!isNaN(min) && !isNaN(max)) {
+              const calibratedDefault = pos !== undefined
+                ? pos
+                : calibrateSliderDefaultValue(secName, name, min, max, step, {
+                    idealTyrePressures: idealTyres,
+                    carName,
+                  });
+
               sliders.push({
                 key: secName,
                 name,
@@ -463,7 +596,7 @@ export async function parseAssettoCorsaModZip(file: File): Promise<AssettoCorsaM
                 min,
                 max,
                 step: step || 1,
-                defaultValue: pos,
+                defaultValue: calibratedDefault,
                 help: help || undefined,
               });
             }
@@ -535,6 +668,12 @@ export function parseACSetupINI(iniText: string, fileName: string = "setup.ini")
       const help = fields["HELP"];
 
       if (!isNaN(min) && !isNaN(max)) {
+        const calibratedDefault = pos !== undefined
+          ? pos
+          : calibrateSliderDefaultValue(secName, name, min, max, step, {
+              carName,
+            });
+
         sliders.push({
           key: secName,
           name,
@@ -542,7 +681,7 @@ export function parseACSetupINI(iniText: string, fileName: string = "setup.ini")
           min,
           max,
           step: step || 1,
-          defaultValue: pos,
+          defaultValue: calibratedDefault,
           help: help || undefined,
         });
       }

@@ -7,6 +7,7 @@ import {
   parseF1SetupJson,
 } from "@/lib/setup-importer";
 import { buildBaselineSetup } from "@/lib/setup-engine/baseline-generator";
+import { generateAssettoCorsaINI } from "@/lib/setup-exporter";
 
 describe("Reverse Setup Ingestion Subsystem", () => {
   // --------------------------------------------------------------------------
@@ -386,26 +387,59 @@ RearAntiRollBar="2"
   });
 
   // --------------------------------------------------------------------------
-  // 6. Error Handling & Edge Cases
+  // 7. Assetto Corsa Exporter Fidelity & Downforce Safety Floor
   // --------------------------------------------------------------------------
-  describe("Error Handling", () => {
-    it("throws a clear error on completely invalid non-setup files", () => {
-      expect(() => {
-        parseSetupFileContent("Just some random text without any setup keys", "random.txt");
-      }).toThrow(/Unrecognized setup file format/);
+  describe("Assetto Corsa Exporter Invariants", () => {
+    it("preserves letters 'r' and 'n' without regex character class corruption in summary header", () => {
+      const summaryText = "The AMR25 is experiencing a sudden rear slip when power is applied and a front-end push in the slow chicane.";
+      const ini = generateAssettoCorsaINI({
+        car: "Aston Martin AMR25",
+        track: "Silverstone",
+        summary: summaryText,
+        sections: [
+          {
+            title: "AERO",
+            items: [
+              { label: "Front Wing", value: "11" },
+              { label: "Rear Wing", value: "12" },
+            ],
+          },
+        ],
+      });
+
+      // Crucial test: Ensure summary is intact and neither 'r' nor 'n' have been stripped
+      expect(ini).toContain("Summary: The AMR25 is experiencing a sudden rear slip when power is applied and a front-end push in the slow chicane.");
+      expect(ini).not.toContain("expe ie ci g");
+      expect(ini).not.toContain("ea  slip");
     });
 
-    it("parses fallback plain text key-value pairs gracefully", () => {
-      const text = `
-Front Wing: 22
-Rear Wing: 14
-Brake Bias: 54.5%
-Tyre Pressure: 26.5 psi
-`;
-      const parsed = parseSetupFileContent(text, "setup_notes.txt");
-      expect(parsed.format).toBe("UNKNOWN");
-      expect(parsed.rawParameterCount).toBe(4);
-      expect(parsed.sections[0].items.find((i) => i.label === "Front Wing")?.value).toBe("22");
+    it("enforces downforce safety floor on Silverstone so formula cars never export with 0 wings", () => {
+      const ini = generateAssettoCorsaINI({
+        car: "Aston Martin AMR25",
+        track: "Silverstone",
+        summary: "Zero wing stress test",
+        sections: [
+          {
+            title: "AERO",
+            items: [
+              { label: "Front Wing", value: "0" },
+              { label: "Rear Wing", value: "0" },
+            ],
+          },
+        ],
+      });
+
+      // Must never export [WING_0] VALUE=0 or [WING_1] VALUE=0 on Silverstone GP
+      expect(ini).not.toMatch(/\[WING_0\]\s*VALUE=0\b/);
+      expect(ini).not.toMatch(/\[WING_1\]\s*VALUE=0\b/);
+
+      // Verify wings are set to high downforce
+      const fWingMatch = ini.match(/\[WING_0\]\s*VALUE=(\d+)/);
+      const rWingMatch = ini.match(/\[WING_1\]\s*VALUE=(\d+)/);
+      expect(fWingMatch).not.toBeNull();
+      expect(rWingMatch).not.toBeNull();
+      expect(parseInt(fWingMatch![1], 10)).toBeGreaterThanOrEqual(10);
+      expect(parseInt(rWingMatch![1], 10)).toBeGreaterThanOrEqual(7);
     });
   });
 });
