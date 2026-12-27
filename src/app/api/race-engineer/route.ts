@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { callGroqChatText } from "@/lib/groq";
 import { detectChassisArchetype } from "@/lib/chassis-archetypes";
 import { researchSimSetup } from "@/lib/web-research";
+import { lookupEmpiricalPriors, formatEmpiricalBriefForPrompt } from "@/lib/setup-engine/empirical-priors";
 import {
   RaceEngineerRequestSchema,
   RaceEngineerRequest,
@@ -27,11 +28,11 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 2. Early Content-Length check (reject payloads > 32KB before parsing)
+  // 2. Early Content-Length check (reject payloads > 128KB before parsing)
   const contentLength = req.headers.get("content-length");
   if (contentLength && parseInt(contentLength, 10) > MAX_PAYLOAD_BYTES) {
     return NextResponse.json(
-      { error: "Payload too large. Maximum allowed size is 32KB." },
+      { error: "Payload too large. Maximum allowed size is 128KB." },
       { status: 413 }
     );
   }
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
 
   if (Buffer.byteLength(rawBodyText, "utf8") > MAX_PAYLOAD_BYTES) {
     return NextResponse.json(
-      { error: "Payload too large. Maximum allowed size is 32KB." },
+      { error: "Payload too large. Maximum allowed size is 128KB." },
       { status: 413 }
     );
   }
@@ -128,7 +129,11 @@ export async function POST(req: NextRequest) {
   const detectedTrack = setupContext?.track || telemetryContext?.track || "";
   const archetype = detectChassisArchetype(detectedCar, activeSim);
 
-  // 2. Perform live sim web research if enabled
+  // 2. Empirical priors & contrastive condition deltas + live sim web research
+  const empiricalPriors = lookupEmpiricalPriors(activeSim, detectedCar, detectedTrack);
+  const empiricalBriefText = formatEmpiricalBriefForPrompt(empiricalPriors);
+  const empiricalContext = empiricalBriefText ? `\n${empiricalBriefText}\n` : "";
+
   let webResearchContext = "";
   if (enableWebResearch && detectedCar && detectedTrack) {
     try {
@@ -153,6 +158,7 @@ Your tone is professional, direct, analytical, and supportive—modeled after pr
 
 Driver's Session Data:
 ${sessionContextText}
+${empiricalContext}
 ${webResearchContext}
 VEHICLE ARCHETYPE PHYSICS RULES FOR "${detectedCar}" (${archetype.displayName}):
 ${archetype.promptGuidance}
@@ -181,7 +187,7 @@ Guidelines:
     ];
 
     const reply = await callGroqChatText(formattedMessages, 1200, 0.6);
-    return NextResponse.json({ reply });
+    return NextResponse.json({ reply, isFallback: false });
   } catch (err: any) {
     console.warn("Groq chat error, falling back to procedural race engineer response:", err?.message || err);
 
@@ -193,7 +199,7 @@ Guidelines:
       telemetryContext
     );
 
-    return NextResponse.json({ reply: fallbackReply });
+    return NextResponse.json({ reply: fallbackReply, isFallback: true });
   }
 }
 

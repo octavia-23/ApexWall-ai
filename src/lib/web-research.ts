@@ -1,3 +1,5 @@
+import { assertSafePublicUrl } from "./security-utils";
+
 /**
  * ============================================================================
  * SIM RACING LIVE WEB & DEEP RESEARCH RAG ENGINE // APEXWALL AI
@@ -272,20 +274,38 @@ export async function fetchPageDeepContent(
   }
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    let currentUrl = (await assertSafePublicUrl(url)).toString();
+    let res: Response | null = null;
+    const maxRedirects = 3;
 
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        Accept: "text/html,application/xhtml+xml,text/plain",
-      },
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
+    for (let hop = 0; hop <= maxRedirects; hop++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        res = await fetch(currentUrl, {
+          redirect: "manual",
+          headers: {
+            "User-Agent":
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            Accept: "text/html,application/xhtml+xml,text/plain",
+          },
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
-    if (!res.ok) {
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get("location");
+        if (!location || hop === maxRedirects) return null;
+        const nextUrl = new URL(location, currentUrl).toString();
+        currentUrl = (await assertSafePublicUrl(nextUrl)).toString();
+        continue;
+      }
+      break;
+    }
+
+    if (!res || !res.ok) {
       return null;
     }
 

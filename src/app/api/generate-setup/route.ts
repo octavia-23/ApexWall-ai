@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error("Hybrid setup engine generation failure:", err);
     return NextResponse.json(
-      { error: err?.message || "Failed to generate calibrated setup." },
+      { error: "Failed to generate calibrated setup." },
       { status: 500 }
     );
   }

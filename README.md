@@ -307,7 +307,7 @@ To ensure technical validity, ApexWall maintains a strict boundary between progr
 - **Realtime Networking**: Node.js `dgram` (UDP socket listener), `ws` (WebSocket server), native WebSockets
 - **Shared Memory Bridge**: Python 3 (`ctypes`, `mmap`, `socket`)
 - **Database & Auth**: Supabase (PostgreSQL with Row-Level Security, Auth, `@supabase/ssr`), browser `localStorage`
-- **AI Inference**: Groq SDK (`groq-sdk`) calling open models (e.g. LLaMA 3.3 70B) with structured JSON response formatting
+- **AI Inference**: Groq SDK (`groq-sdk`) calling `qwen/qwen3.8-27b` (with `openai/gpt-oss-120b` and `openai/gpt-oss-20b` fallbacks), grounded in empirical setup priors & contrastive condition deltas (`src/lib/setup-engine/empirical-priors.ts`)
 
 ---
 

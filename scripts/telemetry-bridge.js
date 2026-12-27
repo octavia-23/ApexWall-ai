@@ -231,8 +231,39 @@ function pointsToCSV(points, gameTitle = "Live Telemetry") {
 
 // --- HTTP & WebSocket Server ---
 
+const MAX_BRIDGE_BODY_BYTES = 2 * 1024 * 1024; // 2 MB cap
+const ALLOWED_ORIGIN_RE = /^(https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?|https:\/\/([a-z0-9-]+\.)?vercel\.app|https:\/\/(www\.)?apexwall\.ai)$/i;
+const WINDOWS_RESERVED_RE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+
+function sanitizeBridgeSegment(input, fallback = "generic") {
+  const raw = typeof input === "string" ? input.trim() : "";
+  if (!raw) return fallback;
+  if (raw.includes("\0") || raw.includes("/") || raw.includes("\\") || raw.includes("..")) {
+    throw new Error(`Invalid path segment: "${raw}"`);
+  }
+  const cleaned = raw.replace(/[<>:"|?*]/g, "_").replace(/[. ]+$/g, "");
+  if (!cleaned || cleaned === "." || cleaned === ".." || WINDOWS_RESERVED_RE.test(cleaned)) {
+    throw new Error(`Forbidden path segment: "${raw}"`);
+  }
+  return cleaned;
+}
+
+function resolveBridgeContainedPath(baseDir, ...segments) {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(resolvedBase, ...segments);
+  const baseWithSep = resolvedBase.endsWith(path.sep) ? resolvedBase : resolvedBase + path.sep;
+  if (resolvedTarget !== resolvedBase && !resolvedTarget.startsWith(baseWithSep)) {
+    throw new Error("Path traversal blocked.");
+  }
+  return resolvedTarget;
+}
+
 const server = http.createServer((req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGIN_RE.test(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
@@ -348,64 +379,107 @@ const server = http.createServer((req, res) => {
   // 1-Click Setup Injection Endpoint for ALL Sim Titles
   if (req.method === "POST" && req.url === "/api/inject-setup") {
     let body = "";
-    req.on("data", (chunk) => { body += chunk; });
+    let bodyBytes = 0;
+    let aborted = false;
+    req.on("data", (chunk) => {
+      if (aborted) return;
+      bodyBytes += chunk.length;
+      if (bodyBytes > MAX_BRIDGE_BODY_BYTES) {
+        aborted = true;
+        res.writeHead(413, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ success: false, error: "Payload too large (max 2MB)." }));
+        req.destroy();
+        return;
+      }
+      body += chunk;
+    });
     req.on("end", () => {
+      if (aborted) return;
       try {
         const payload = JSON.parse(body);
         const { sim, car, track, filename, content, customCarFolder } = payload;
+        if (!filename || typeof content !== "string" || !content) {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ success: false, error: "Missing filename or content payload." }));
+          return;
+        }
+
+        let safeFilename;
+        let safeCar;
+        let safeTrack;
+        let safeCustomCar;
+        try {
+          safeFilename = sanitizeBridgeSegment(filename, "");
+          if (!safeFilename || path.basename(safeFilename) !== safeFilename) {
+            throw new Error("Invalid filename.");
+          }
+          safeCar = sanitizeBridgeSegment(car, "generic");
+          safeTrack = sanitizeBridgeSegment(track, "spa");
+          safeCustomCar = customCarFolder ? sanitizeBridgeSegment(customCarFolder, "") : "";
+        } catch (pathErr) {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ success: false, error: pathErr.message }));
+          return;
+        }
+
         const docsList = getWindowsDocsPaths();
         const primaryDocs = docsList[0] || path.join(process.env.USERPROFILE || "C:\\Users\\Default", "Documents");
         let targetDir = "";
         let genericPath = null;
-        let resolvedCarFolder = car;
+        let resolvedCarFolder = safeCar;
 
         const simNorm = (sim || "").toLowerCase();
 
         if (simNorm === "acc" || simNorm.includes("competizione")) {
-          targetDir = path.join(primaryDocs, "Assetto Corsa Competizione", "Setups", car || "generic", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "Assetto Corsa Competizione", "Setups", safeCar, safeTrack);
         } else if (simNorm === "assetto-corsa" || simNorm === "ac") {
           const setupsRoot = getACSetupsRoot();
-          resolvedCarFolder = customCarFolder ? customCarFolder.trim() : findBestMatchingCarFolder(setupsRoot, car);
+          resolvedCarFolder = safeCustomCar || sanitizeBridgeSegment(findBestMatchingCarFolder(setupsRoot, car), "generic");
+          const acTrack = track ? safeTrack : "ks_silverstone";
 
-          targetDir = path.join(setupsRoot, resolvedCarFolder, track || "ks_silverstone");
-          const genericDir = path.join(setupsRoot, resolvedCarFolder, "generic");
+          targetDir = resolveBridgeContainedPath(setupsRoot, resolvedCarFolder, acTrack);
+          const genericDir = resolveBridgeContainedPath(setupsRoot, resolvedCarFolder, "generic");
 
           fs.mkdirSync(targetDir, { recursive: true });
-          const filePath = path.join(targetDir, filename);
+          const filePath = resolveBridgeContainedPath(targetDir, safeFilename);
           fs.writeFileSync(filePath, content, "utf8");
 
+          let genericWarning = null;
           try {
             fs.mkdirSync(genericDir, { recursive: true });
-            const genFilePath = path.join(genericDir, filename);
+            const genFilePath = resolveBridgeContainedPath(genericDir, safeFilename);
             fs.writeFileSync(genFilePath, content, "utf8");
             genericPath = genFilePath;
-          } catch (_e) {}
+          } catch (genErr) {
+            genericWarning = genErr.message;
+            console.warn(`[INJECT WARN] Generic folder write failed: ${genErr.message}`);
+          }
 
           console.log(`[INJECT] ✓ Successfully injected AC setup into: ${filePath}`);
           res.writeHead(200, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ success: true, carFolder: resolvedCarFolder, setupsRoot, savedPath: filePath, genericPath }));
+          res.end(JSON.stringify({ success: true, carFolder: resolvedCarFolder, setupsRoot, savedPath: filePath, genericPath, ...(genericWarning ? { warnings: [genericWarning] } : {}) }));
           return;
         } else if (simNorm === "ams2" || simNorm.includes("automobilista")) {
           // Native Automobilista 2 tuning tree
-          targetDir = path.join(primaryDocs, "Automobilista 2", "savegame", "tuning", car || "generic", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "Automobilista 2", "savegame", "tuning", safeCar, safeTrack);
         } else if (simNorm === "assetto-corsa-evo" || simNorm === "acevo") {
-          targetDir = path.join(primaryDocs, "Assetto Corsa Evo", "setups", car || "generic", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "Assetto Corsa Evo", "setups", safeCar, safeTrack);
         } else if (simNorm === "iracing") {
-          targetDir = path.join(primaryDocs, "iRacing", "setups", car || "generic", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "iRacing", "setups", safeCar, safeTrack);
         } else if (simNorm === "lmu" || simNorm.includes("lemans")) {
-          targetDir = path.join(primaryDocs, "Le Mans Ultimate", "UserData", "player", "Settings", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "Le Mans Ultimate", "UserData", "player", "Settings", safeTrack);
         } else if (simNorm === "rfactor2" || simNorm.includes("rfactor")) {
-          targetDir = path.join(primaryDocs, "rFactor 2", "UserData", "player", "Settings", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "rFactor 2", "UserData", "player", "Settings", safeTrack);
         } else if (simNorm === "raceroom") {
-          targetDir = path.join(primaryDocs, "SimBin", "RaceRoom Racing Experience", "UserData", "CarSetups", car || "generic", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "SimBin", "RaceRoom Racing Experience", "UserData", "CarSetups", safeCar, safeTrack);
         } else if (simNorm === "f1") {
-          targetDir = path.join(primaryDocs, "My Games", "F1 24", "setups", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "My Games", "F1 24", "setups", safeTrack);
         } else {
-          targetDir = path.join(primaryDocs, "ApexWall_Setups", car || "generic", track || "spa");
+          targetDir = resolveBridgeContainedPath(primaryDocs, "ApexWall_Setups", safeCar, safeTrack);
         }
 
         fs.mkdirSync(targetDir, { recursive: true });
-        const filePath = path.join(targetDir, filename);
+        const filePath = resolveBridgeContainedPath(targetDir, safeFilename);
         fs.writeFileSync(filePath, content, "utf8");
 
         console.log(`[INJECT] ✓ Successfully injected setup into: ${filePath}`);
@@ -414,7 +488,7 @@ const server = http.createServer((req, res) => {
       } catch (err) {
         console.error(`[INJECT ERROR]:`, err);
         res.writeHead(500, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ success: false, error: err.message }));
+        res.end(JSON.stringify({ success: false, error: "Failed to inject setup." }));
       }
     });
     return;

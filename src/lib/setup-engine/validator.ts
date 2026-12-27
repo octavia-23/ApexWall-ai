@@ -151,9 +151,13 @@ export function validateAndRepairSetup(
         val = paramDef.max;
       }
 
-      // Check delta limits if set for this parameter
+      // Check delta limits if set for this parameter (resolve via id, label, or alias to prevent bypass)
       if (ctx.maxDeltas && ctx.maxDeltas[paramDef.id]) {
-        const baseVal = ctx.baseline.parameterMap.get(item.label.toLowerCase().trim())?.numericVal ?? paramDef.defaultValue;
+        const baseEntry =
+          ctx.baseline.parameterMap.get(item.label.toLowerCase().trim()) ||
+          ctx.baseline.parameterMap.get(paramDef.id.toLowerCase().trim()) ||
+          ctx.baseline.parameterMap.get(paramDef.label.toLowerCase().trim());
+        const baseVal = baseEntry?.numericVal ?? paramDef.defaultValue;
         const maxDelta = ctx.maxDeltas[paramDef.id].maxAbsDelta;
         if (Math.abs(val - baseVal) > maxDelta) {
           const clampedVal = val > baseVal ? baseVal + maxDelta : baseVal - maxDelta;
@@ -301,11 +305,16 @@ export function validateAndRepairSetup(
     }
   }
 
-  // 3. Damper Bump vs Rebound Sanity (Rebound should be stiffer than bump in slow speed)
+  // 3. Damper Bump vs Rebound Sanity (Rebound should be stiffer than bump in slow speed, both axles)
   const slowBumpF = valuesByParamId.get("BUMP_SLOW_F");
   const slowRebF = valuesByParamId.get("REBOUND_SLOW_F");
   if (slowBumpF !== undefined && slowRebF !== undefined && slowBumpF > slowRebF) {
     coherenceWarnings.push("Front slow bump was stiffer than slow rebound, which would make the front chassis overdamped into turn-in.");
+  }
+  const slowBumpR = valuesByParamId.get("BUMP_SLOW_R");
+  const slowRebR = valuesByParamId.get("REBOUND_SLOW_R");
+  if (slowBumpR !== undefined && slowRebR !== undefined && slowBumpR > slowRebR) {
+    coherenceWarnings.push("Rear slow bump was stiffer than slow rebound, which can cause rear rebound packing and snap oversteer over bumps.");
   }
 
   // 4. Car-Class Sanity: Reject ABS & TC on modern formula single-seaters

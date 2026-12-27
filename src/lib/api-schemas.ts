@@ -173,3 +173,40 @@ export const GenerateSetupRequestSchema = z.object({
 });
 
 export type GenerateSetupRequest = z.infer<typeof GenerateSetupRequestSchema>;
+
+/**
+ * 512KB payload limit for /api/analyze-telemetry (sampled traces + histogram/aero maps)
+ */
+export const MAX_TELEMETRY_PAYLOAD_BYTES = 512 * 1024;
+
+/**
+ * ============================================================================
+ * Schema 3: /api/analyze-telemetry
+ * ============================================================================
+ */
+export const AnalyzeTelemetryRequestSchema = z.object({
+  game: z.string().trim().min(1, "Game is required").max(200),
+  car: z.string().trim().min(1, "Car is required").max(200),
+  track: z.string().trim().min(1, "Track is required").max(200),
+  sessionType: z.string().max(200).optional(),
+  weather: z.string().max(200).optional(),
+  trackTemp: z.string().max(200).optional(),
+  airTemp: z.string().max(200).optional(),
+  tyreCompound: z.string().max(200).optional(),
+  fuelLoad: z.string().max(200).optional(),
+  driverStyle: z.string().max(500).optional(),
+  balancePreference: z.string().max(500).optional(),
+  setupTarget: z.string().max(500).optional(),
+  driverComplaint: z.string().max(2000).optional(),
+  summaryMetrics: z.record(z.string(), z.any()).nullable().optional(),
+  sampledPoints: z.array(z.record(z.string(), z.any())).max(2000).optional(),
+  anomalies: z.array(z.record(z.string(), z.any())).max(200).optional(),
+  lapComparison: z.record(z.string(), z.any()).nullable().optional(),
+  frictionCircle: z.record(z.string(), z.any()).nullable().optional(),
+  damperHistograms: z.record(z.string(), z.any()).nullable().optional(),
+  aeroMap: z.record(z.string(), z.any()).nullable().optional(),
+  enduranceStrategy: z.record(z.string(), z.any()).nullable().optional(),
+  stintConsistency: z.record(z.string(), z.any()).nullable().optional(),
+}).passthrough();
+
+export type AnalyzeTelemetryRequest = z.infer<typeof AnalyzeTelemetryRequestSchema>;

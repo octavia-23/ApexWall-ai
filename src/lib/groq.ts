@@ -1,9 +1,22 @@
 import Groq from "groq-sdk";
 
-const apiKey = process.env.GROQ_API_KEY || "";
+let cachedClient: Groq | null = null;
+let cachedApiKey: string | null = null;
+
+function getGroqClient(): Groq {
+  const apiKey = process.env.GROQ_API_KEY || "";
+  if (!apiKey || apiKey === "dummy-key-for-init") {
+    throw new Error("GROQ_API_KEY is not configured in environment variables.");
+  }
+  if (!cachedClient || cachedApiKey !== apiKey) {
+    cachedClient = new Groq({ apiKey });
+    cachedApiKey = apiKey;
+  }
+  return cachedClient;
+}
 
 export const groq = new Groq({
-  apiKey: apiKey || "dummy-key-for-init",
+  apiKey: process.env.GROQ_API_KEY || "dummy-key-for-init",
 });
 
 function extractJSON(text: string): any {
@@ -36,15 +49,13 @@ export async function callGroqWithFallback(
   maxTokens: number = 2000,
   temperature: number = 0.5
 ) {
-  if (!apiKey || apiKey === "dummy-key-for-init") {
-    throw new Error("GROQ_API_KEY is not configured in environment variables.");
-  }
+  const client = getGroqClient();
 
   let lastErr: any = null;
 
   for (const model of DEFAULT_GROQ_MODELS) {
     try {
-      const completion = await groq.chat.completions.create({
+      const completion = await client.chat.completions.create({
         model,
         max_tokens: maxTokens,
         temperature,
@@ -61,7 +72,7 @@ export async function callGroqWithFallback(
       // If rate limited or context overflow, attempt once with tighter token window
       if (err?.status === 413 || err?.status === 429) {
         try {
-          const retryCompletion = await groq.chat.completions.create({
+          const retryCompletion = await client.chat.completions.create({
             model,
             max_tokens: Math.min(maxTokens, 1200),
             temperature,
@@ -85,15 +96,13 @@ export async function callGroqChatText(
   maxTokens: number = 1800,
   temperature: number = 0.6
 ): Promise<string> {
-  if (!apiKey || apiKey === "dummy-key-for-init") {
-    throw new Error("GROQ_API_KEY is not configured in environment variables.");
-  }
+  const client = getGroqClient();
 
   let lastErr: any = null;
 
   for (const model of DEFAULT_GROQ_MODELS) {
     try {
-      const completion = await groq.chat.completions.create({
+      const completion = await client.chat.completions.create({
         model,
         max_tokens: maxTokens,
         temperature,
@@ -110,7 +119,7 @@ export async function callGroqChatText(
 
       if (err?.status === 413 || err?.status === 429) {
         try {
-          const retryCompletion = await groq.chat.completions.create({
+          const retryCompletion = await client.chat.completions.create({
             model,
             max_tokens: Math.min(maxTokens, 1000),
             temperature,

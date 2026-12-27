@@ -1,3 +1,5 @@
+// DEPRECATED LEGACY SERVER (`npm run serve:legacy`):
+// Authoritative AI, empirical-prior, rate-limiting, and security logic lives in Next.js `src/app/api/*` and `src/lib/*`.
 require("dotenv").config();
 const express = require("express");
 const path = require("path");

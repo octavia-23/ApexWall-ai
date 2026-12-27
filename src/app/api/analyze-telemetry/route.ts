@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { callGroqWithFallback } from "@/lib/groq";
 import { detectChassisArchetype, getCalibratedAdaptiveSetup } from "@/lib/chassis-archetypes";
 import { getCircuitAeroProfile } from "@/lib/circuit-aero-profiles";
+import {
+  AnalyzeTelemetryRequestSchema,
+  MAX_TELEMETRY_PAYLOAD_BYTES,
+  MemoryRateLimiter,
+  getClientIp,
+} from "@/lib/api-schemas";
+
+const analyzeTelemetryLimiter = new MemoryRateLimiter(10, 60 * 1000);
 
 function getDefaultAdaptiveSetup(car: string, track: string, driverStyle: string, balancePreference: string, game?: string) {
   return getCalibratedAdaptiveSetup(car, track, driverStyle, balancePreference, game);
@@ -9,7 +17,56 @@ function getDefaultAdaptiveSetup(car: string, track: string, driverStyle: string
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    // 1. In-memory rate limiting
+    const clientIp = getClientIp(req.headers);
+    if (!analyzeTelemetryLimiter.check(clientIp).allowed) {
+      return NextResponse.json(
+        { error: "Rate limit exceeded. Try again in a minute." },
+        { status: 429 }
+      );
+    }
+
+    // 2. Payload size cap (early header check + exact byte check)
+    const contentLength = req.headers.get("content-length");
+    if (contentLength && parseInt(contentLength, 10) > MAX_TELEMETRY_PAYLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "Payload too large. Maximum allowed size is 512KB." },
+        { status: 413 }
+      );
+    }
+
+    let rawBodyText: string;
+    try {
+      rawBodyText = await req.text();
+    } catch {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
+
+    if (Buffer.byteLength(rawBodyText, "utf8") > MAX_TELEMETRY_PAYLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "Payload too large. Maximum allowed size is 512KB." },
+        { status: 413 }
+      );
+    }
+
+    let jsonBody: unknown;
+    try {
+      jsonBody = JSON.parse(rawBodyText);
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON request body." }, { status: 400 });
+    }
+
+    // 3. Schema validation
+    const parseResult = AnalyzeTelemetryRequestSchema.safeParse(jsonBody);
+    if (!parseResult.success) {
+      const issueMessages = parseResult.error.issues.map((i) => i.message).join("; ");
+      return NextResponse.json(
+        { error: `Validation error: ${issueMessages}` },
+        { status: 400 }
+      );
+    }
+
+    const body = parseResult.data;
     const {
       game,
       car,
@@ -34,13 +91,6 @@ export async function POST(req: NextRequest) {
       enduranceStrategy,
       stintConsistency,
     } = body;
-
-    if (!game || !car || !track) {
-      return NextResponse.json(
-        { error: "Game, car, and track are required for telemetry analysis." },
-        { status: 400 }
-      );
-    }
 
     const comparisonText = lapComparison
       ? `
@@ -207,7 +257,7 @@ Output ONLY valid JSON matching this schema:
       if (!analysis.pitRadioMessage) {
         analysis.pitRadioMessage = `“Box this lap, telemetry confirmed. We've applied your ${driverStyle} setup calibration. Attack the entries with confidence.”`;
       }
-      return NextResponse.json(analysis);
+      return NextResponse.json({ ...analysis, isFallback: false });
     } catch (apiErr: any) {
       console.warn("Groq API error encountered, activating deterministic telemetry synthesis:", apiErr?.message);
       
@@ -306,6 +356,7 @@ Output ONLY valid JSON matching this schema:
         ],
         adaptiveSetup: getDefaultAdaptiveSetup(car, track, driverStyle, balancePreference, game),
         pitRadioMessage: `“Box this lap, telemetry looks clear. We're bleeding 3 tenths on entry by dropping the brake too fast. We've dialed in 1 click softer on the front ARB and bumped rear brake bias back half a percent. Get back out there and trust the front.”`,
+        isFallback: true,
       };
 
       return NextResponse.json(fallbackResult);
