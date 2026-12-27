@@ -25,7 +25,7 @@ app.use(express.static(path.join(__dirname, "public")));
  * Helper to call Groq with fallback models in case of rate limits or model adjustments.
  */
 async function callGroqWithFallback(messages, maxTokens = 2500, temperature = 0.5) {
-  const models = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"];
+  const models = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
   let lastErr = null;
 
   for (const model of models) {

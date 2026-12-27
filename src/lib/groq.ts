@@ -25,6 +25,12 @@ function extractJSON(text: string): any {
   }
 }
 
+export const DEFAULT_GROQ_MODELS = [
+  "qwen/qwen3.8-27b",
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+] as const;
+
 export async function callGroqWithFallback(
   messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
   maxTokens: number = 2000,
@@ -34,15 +40,9 @@ export async function callGroqWithFallback(
     throw new Error("GROQ_API_KEY is not configured in environment variables.");
   }
 
-  const models = [
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-    "qwen/qwen3.8-27b",
-  ];
-
   let lastErr: any = null;
 
-  for (const model of models) {
+  for (const model of DEFAULT_GROQ_MODELS) {
     try {
       const completion = await groq.chat.completions.create({
         model,
@@ -89,15 +89,9 @@ export async function callGroqChatText(
     throw new Error("GROQ_API_KEY is not configured in environment variables.");
   }
 
-  const models = [
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-    "qwen/qwen3.8-27b",
-  ];
-
   let lastErr: any = null;
 
-  for (const model of models) {
+  for (const model of DEFAULT_GROQ_MODELS) {
     try {
       const completion = await groq.chat.completions.create({
         model,
