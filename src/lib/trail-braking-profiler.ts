@@ -11,14 +11,14 @@ export function computeTrailBrakingAnalysis(
 ): TrailBrakingAnalysis {
   if (!points || points.length < 30) {
     return {
-      overallTrailScore: 78,
+      overallTrailScore: 0,
       brakingZones: [],
-      averagePeakDecelG: 1.8,
-      idealReleasePct: 75,
+      averagePeakDecelG: 0,
+      idealReleasePct: 0,
       recommendedBrakeBiasDeltaPct: 0,
       recommendedBrakeBiasDirection: "optimal",
-      biasRecommendationRationale: "Telemetry sample too small to profile individual braking zones.",
-      techniqueSummary: "Standard baseline trail braking profiling.",
+      biasRecommendationRationale: "Insufficient telemetry samples to profile braking zones (minimum 30 required).",
+      techniqueSummary: "No data — upload at least 30 telemetry samples.",
     };
   }
 

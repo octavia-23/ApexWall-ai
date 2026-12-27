@@ -3,9 +3,11 @@ import { computeTrailBrakingAnalysis } from "../src/lib/trail-braking-profiler";
 import { TelemetryPoint } from "../src/types/telemetry";
 
 describe("Trail-Braking & Deceleration Envelope Profiler", () => {
-  it("handles sparse or short telemetry traces gracefully", () => {
+  it("handles sparse or short telemetry traces gracefully without fake scores", () => {
     const res = computeTrailBrakingAnalysis([]);
-    expect(res.overallTrailScore).toBeDefined();
+    expect(res.overallTrailScore).toBe(0);
+    expect(res.averagePeakDecelG).toBe(0);
+    expect(res.idealReleasePct).toBe(0);
     expect(res.brakingZones).toHaveLength(0);
     expect(res.recommendedBrakeBiasDirection).toBe("optimal");
   });

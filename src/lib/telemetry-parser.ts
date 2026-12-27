@@ -59,24 +59,36 @@ export function parseTelemetryCSV(
 
   rawHeaders.forEach((h, idx) => {
     const lower = h.toLowerCase();
-    if (lower === "time" || lower.includes("sessiontime") || lower.includes("laptime")) headerMap.time = idx;
-    else if (lower === "distance" || lower === "dist" || lower.includes("lapdist")) headerMap.dist = idx;
+    if (
+      lower === "time" ||
+      lower === "timestamp" ||
+      lower === "time_s" ||
+      lower.includes("sessiontime") ||
+      lower.includes("laptime")
+    ) headerMap.time = idx;
+    else if (
+      lower === "distance" ||
+      lower === "dist" ||
+      lower === "distance_m" ||
+      lower.startsWith("dist_") ||
+      lower.includes("lapdist")
+    ) headerMap.dist = idx;
     else if (lower.includes("speed") || lower === "groundspeed" || lower === "kmh" || lower === "mph") headerMap.speed = idx;
     else if (lower.includes("throttle") || lower.includes("gas") || lower.includes("accel")) headerMap.throttle = idx;
     else if (lower.includes("brake")) headerMap.brake = idx;
     else if (lower.includes("steer")) headerMap.steer = idx;
     else if (lower === "gear") headerMap.gear = idx;
     else if (lower.includes("rpm")) headerMap.rpm = idx;
-    else if (lower.includes("latg") || lower.includes("g_lat") || lower.includes("accx")) headerMap.latG = idx;
-    else if (lower.includes("longg") || lower.includes("g_long") || lower.includes("accy")) headerMap.longG = idx;
-    else if (lower.includes("fl") && lower.includes("temp")) headerMap.tempFL = idx;
-    else if (lower.includes("fr") && lower.includes("temp")) headerMap.tempFR = idx;
-    else if (lower.includes("rl") && lower.includes("temp")) headerMap.tempRL = idx;
-    else if (lower.includes("rr") && lower.includes("temp")) headerMap.tempRR = idx;
-    else if (lower.includes("fl") && lower.includes("press")) headerMap.pressFL = idx;
-    else if (lower.includes("fr") && lower.includes("press")) headerMap.pressFR = idx;
-    else if (lower.includes("rl") && lower.includes("press")) headerMap.pressRL = idx;
-    else if (lower.includes("rr") && lower.includes("press")) headerMap.pressRR = idx;
+    else if (lower.includes("latg") || lower.includes("g_lat") || lower.includes("lat_g") || lower.includes("accx")) headerMap.latG = idx;
+    else if (lower.includes("longg") || lower.includes("g_long") || lower.includes("g_lon") || lower.includes("long_g") || lower.includes("lon_g") || lower.includes("accy")) headerMap.longG = idx;
+    else if (lower.includes("fl") && lower.includes("temp") && (headerMap.tempFL === undefined || lower.includes("temp_m") || lower.includes("core"))) headerMap.tempFL = idx;
+    else if (lower.includes("fr") && lower.includes("temp") && (headerMap.tempFR === undefined || lower.includes("temp_m") || lower.includes("core"))) headerMap.tempFR = idx;
+    else if (lower.includes("rl") && lower.includes("temp") && (headerMap.tempRL === undefined || lower.includes("temp_m") || lower.includes("core"))) headerMap.tempRL = idx;
+    else if (lower.includes("rr") && lower.includes("temp") && (headerMap.tempRR === undefined || lower.includes("temp_m") || lower.includes("core"))) headerMap.tempRR = idx;
+    else if (lower.includes("fl") && (lower.includes("press") || lower.includes("psi"))) headerMap.pressFL = idx;
+    else if (lower.includes("fr") && (lower.includes("press") || lower.includes("psi"))) headerMap.pressFR = idx;
+    else if (lower.includes("rl") && (lower.includes("press") || lower.includes("psi"))) headerMap.pressRL = idx;
+    else if (lower.includes("rr") && (lower.includes("press") || lower.includes("psi"))) headerMap.pressRR = idx;
     else if (lower.includes("damper") && lower.includes("vel") && lower.includes("fl")) headerMap.damperVelFL = idx;
     else if (lower.includes("damper") && lower.includes("vel") && lower.includes("fr")) headerMap.damperVelFR = idx;
     else if (lower.includes("damper") && lower.includes("vel") && lower.includes("rl")) headerMap.damperVelRL = idx;
