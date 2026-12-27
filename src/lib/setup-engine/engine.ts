@@ -8,6 +8,7 @@ import { getGameSetupProfile } from "../game-setup-profiles";
 import { detectChassisArchetype } from "../chassis-archetypes";
 import { getCircuitAeroProfile } from "../circuit-aero-profiles";
 import { researchSimSetup, SimResearchReport } from "../web-research";
+import { lookupEmpiricalPriors, formatEmpiricalBriefForPrompt } from "./empirical-priors";
 import { SetupSection } from "@/types/telemetry";
 
 /**
@@ -89,7 +90,11 @@ export async function generateCalibratedSetup(
     engineerNotes = `Driver coaching note: ${diagnosticPlan.driverTechniqueFlag} Before making aggressive mechanical setup changes, prioritize smoother pedal modulation. `;
   }
 
-  // 4. Live Sim Web Research (RAG)
+  // 4. Live Sim Web Research (RAG) + Empirical Priors / Contrastive Deltas
+  const empirical = lookupEmpiricalPriors(game, car, track);
+  const empiricalBriefText = formatEmpiricalBriefForPrompt(empirical);
+  const empiricalBrief = empiricalBriefText ? `\n${empiricalBriefText}\n` : "";
+
   let webResearch: SimResearchReport = { enabled: false, deepMode: false, query: "", sources: [] };
   if (enableWebResearch) {
     try {
@@ -186,6 +191,7 @@ Handling Issue / Target: ${handlingIssue}
 Driver Technique Context: ${driverStyle || "Standard"}
 ${modPhysicsBrief}
 ${telemetryBrief}
+${empiricalBrief}
 ${webBrief}
 `.trim();
 
@@ -558,5 +564,12 @@ ${webBrief}
     engineerNotes,
     validationStatus: validation.report,
     webResearch,
+    empiricalPriors: {
+      matchScope: empirical.matchScope,
+      sampleCount: empirical.sampleCount,
+      creatorCount: empirical.creatorCount,
+      topCreators: empirical.topCreators,
+      deltaTransitions: empirical.contrastiveDeltas.map((d) => `${d.transition}:${d.scope}`),
+    },
   };
 }

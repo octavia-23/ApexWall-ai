@@ -113,4 +113,11 @@ export interface SetupEngineResult {
   engineerNotes: string;
   validationStatus: SetupValidationReport;
   webResearch?: SimResearchReport;
+  empiricalPriors?: {
+    matchScope: "car_track" | "car_only" | "reference_only" | "none";
+    sampleCount: number;
+    creatorCount: number;
+    topCreators: string[];
+    deltaTransitions: string[];
+  };
 }
