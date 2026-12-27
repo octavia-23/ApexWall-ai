@@ -272,7 +272,7 @@ ${webBrief}
             proposedAdjustments.push({
               parameter: def.label,
               newValue: def.formatDisplay ? def.formatDisplay(recCold) : `${recCold.toFixed(1)} psi`,
-              diagnosis: `Hot tyre pressure offset on ${w} (${obsHot != null ? `${obsHot.toFixed(1)} psi` : "—"} vs target ${to.targetHot != null ? `${to.targetHot.toFixed(1)} psi` : "26.8 psi"})`,
+              diagnosis: `Hot tyre pressure offset on ${w} (${obsHot != null ? `${obsHot.toFixed(1)} psi` : "—"} vs target ${to.targetHot != null ? `${to.targetHot.toFixed(1)} psi` : "unspecified target"})`,
               rationale: `Calibrated cold pressure adjusted by ${delta != null ? `${delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)} psi` : "optimal margin"} to bring running hot pressures into optimal contact patch window.`,
               tradeoff: "None (thermodynamic pressure alignment).",
               expectedEffect: "Even contact patch pressure distribution and maximum tyre grip.",
@@ -566,9 +566,11 @@ ${webBrief}
     webResearch,
     empiricalPriors: {
       matchScope: empirical.matchScope,
+      confidence: empirical.confidence,
       sampleCount: empirical.sampleCount,
       creatorCount: empirical.creatorCount,
       topCreators: empirical.topCreators,
+      caveats: empirical.caveats,
       deltaTransitions: empirical.contrastiveDeltas.map((d) => `${d.transition}:${d.scope}`),
     },
   };

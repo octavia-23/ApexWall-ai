@@ -242,16 +242,20 @@ Monitor your steering input: if you exceed 90° of wheel lock while the car is p
 
   if (query.includes("tyre") || query.includes("pressure") || query.includes("temp") || query.includes("psi")) {
     const t = telemetryContext?.tyres;
-    const flP = t?.FL?.pressure || "26.8 psi";
-    const frP = t?.FR?.pressure || "27.1 psi";
+    const flP = t?.FL?.pressure || "N/A";
+    const frP = t?.FR?.pressure || "N/A";
+    const rlP = t?.RL?.pressure || "N/A";
+    const rrP = t?.RR?.pressure || "N/A";
+    const arch = detectChassisArchetype(car, sim);
+    const hasPressures = [flP, frP, rlP, rrP].some((v) => v !== "N/A");
 
-    return `Radio check driver, let's review your tyre telemetry.
-Current hot readings: FL at ${flP}, FR at ${frP}.
+    return `Radio check driver (deterministic fallback — live AI offline).
+${hasPressures ? `Reported pressures — FL: ${flP}, FR: ${frP}, RL: ${rlP}, RR: ${rrP}.` : "No tyre pressure readings were provided in the current session."}
 
-For ${sim}:
-• **Target Operating Window**: GT3 slicks operate best at 26.8–27.2 psi hot. If you're building beyond 27.5 psi, you'll lose lateral traction and overheat the shoulders.
-• **Asymmetric Loading**: On clockwise circuits like Spa and Monza, the front-left and rear-left take high lateral load. Start cold pressures on the left side roughly 0.3–0.5 psi lower than the right to equalize hot pressures mid-stint.
-• **Camber Adjustment**: If inner temps are >15°C hotter than outer temps, decrease negative camber by 0.2° to prevent blistering on the inside shoulder.`;
+For ${car} (${arch.displayName}) in ${sim}:
+• **Operating Window**: Verify target hot pressures against this specific car/compound (${arch.coldPsi?.hotTarget || "check simulator tyre model guidance"}).
+• **Diagnostic Rule**: If the middle tyre temp sits higher than the average of inner and outer, the tyre is over-pressurized; if lower, add cold pressure incrementally.
+• **Camber Spread**: Adjust camber based on measured inner-vs-outer temperature spread from a 3-lap steady stint rather than fixed generic numbers.`;
   }
 
   if (query.includes("turn 1") || query.includes("t1") || query.includes("hairpin") || query.includes("la source")) {

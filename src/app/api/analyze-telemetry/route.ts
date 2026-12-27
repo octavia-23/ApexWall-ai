@@ -168,15 +168,15 @@ Braking Migration: ${(stintConsistency.brakingMigration || []).slice(0, 4).map((
 
     const telemetryReport = `
 === TELEMETRY INGEST SESSION ===
-Sim: ${game} | Car: ${car} | Track: ${track} | Weather: ${weather || "Dry"} (${trackTemp || "30°C"} track, ${airTemp || "22°C"} air) | Fuel: ${fuelLoad || "35 L"}
-Driver Style: ${driverStyle || "Heavy Trail-Braker"} | Balance Target: ${balancePreference || "Neutral Balance"} | Target: ${setupTarget || "Qualifying Hotlap"}
+Sim: ${game} | Car: ${car} | Track: ${track} | Weather: ${weather || "Not specified"} (${trackTemp || "N/A"} track, ${airTemp || "N/A"} air) | Fuel: ${fuelLoad || "N/A"}
+Driver Style: ${driverStyle || "Not specified"} | Balance Target: ${balancePreference || "Neutral Balance"} | Target: ${setupTarget || "Not specified"}
 Driver Complaint: ${driverComplaint || "Analyze overall lap pace, entry stability, and apex rotation"}
 
-=== METRICS ===
-Lap Time: ${summaryMetrics?.lapTime || "N/A"} | Top Speed: ${summaryMetrics?.topSpeed || "N/A"} km/h
-Trail-Braking Score: ${summaryMetrics?.trailBrakingScore ?? 75}/100 | Throttle Score: ${summaryMetrics?.throttleSmoothness ?? 80}/100 | Scrub Index: ${summaryMetrics?.steeringScrub ?? 70}/100
-Peak Braking Decel: ${summaryMetrics?.maxDecelG ?? 1.8} G | Peak Lat Accel: ${summaryMetrics?.maxLatG ?? 2.2} G
-Tyres (FL/FR/RL/RR): ${summaryMetrics?.tyres?.FL?.temp || "84°C"}/${summaryMetrics?.tyres?.FR?.temp || "86°C"}/${summaryMetrics?.tyres?.RL?.temp || "82°C"}/${summaryMetrics?.tyres?.RR?.temp || "83°C"}
+=== METRICS (Do NOT invent values marked N/A) ===
+Lap Time: ${summaryMetrics?.lapTime || "N/A"} | Top Speed: ${summaryMetrics?.topSpeed != null ? `${summaryMetrics.topSpeed} km/h` : "N/A"}
+Trail-Braking Score: ${summaryMetrics?.trailBrakingScore != null ? `${summaryMetrics.trailBrakingScore}/100` : "N/A"} | Throttle Score: ${summaryMetrics?.throttleSmoothness != null ? `${summaryMetrics.throttleSmoothness}/100` : "N/A"} | Scrub Index: ${summaryMetrics?.steeringScrub != null ? `${summaryMetrics.steeringScrub}/100` : "N/A"}
+Peak Braking Decel: ${summaryMetrics?.maxDecelG != null ? `${summaryMetrics.maxDecelG} G` : "N/A"} | Peak Lat Accel: ${summaryMetrics?.maxLatG != null ? `${summaryMetrics.maxLatG} G` : "N/A"}
+Tyres (FL/FR/RL/RR): ${summaryMetrics?.tyres?.FL?.temp || "N/A"}/${summaryMetrics?.tyres?.FR?.temp || "N/A"}/${summaryMetrics?.tyres?.RL?.temp || "N/A"}/${summaryMetrics?.tyres?.RR?.temp || "N/A"}
 ${comparisonText}
 ${frictionCircleText}
 ${damperHistogramsText}
@@ -208,8 +208,8 @@ Output ONLY valid JSON matching this schema:
 {
   "overallScore": number (1-100),
   "verdictTitle": "string",
-  "lapTimeObserved": "${summaryMetrics?.lapTime || '2:17.482'}",
-  "estimatedTimeLost": "string (e.g. 0.65s - 0.95s)",
+  "lapTimeObserved": "${summaryMetrics?.lapTime || "N/A"}",
+  "estimatedTimeLost": "string (only estimate from benchmark comparison if provided; otherwise 'N/A')",
   "primaryLimiter": "string",
   "executiveSummary": "2-3 authoritative sentences analyzing pace, tyre loading, G-G envelope utilization, and handling flaws.",
   "kpiRatings": [
@@ -261,77 +261,142 @@ Output ONLY valid JSON matching this schema:
     } catch (apiErr: any) {
       console.warn("Groq API error encountered, activating deterministic telemetry synthesis:", apiErr?.message);
       
-      // Fallback synthesis grounded directly in telemetry data
-      const trailScore = summaryMetrics?.trailBrakingScore ?? 74;
-      const throttleScore = summaryMetrics?.throttleSmoothness ?? 82;
-      const scrubScore = summaryMetrics?.steeringScrub ?? 71;
-      const gripPct = frictionCircle?.gripUtilizationPct ?? 78;
-      const transitionEff = frictionCircle?.trailBrakingTransitionEfficiency ?? 72;
-      const overallScore = Math.round((trailScore * 0.35) + (throttleScore * 0.25) + (scrubScore * 0.2) + (gripPct * 0.2));
+      // Deterministic fallback synthesis — ONLY uses actually provided metrics (no fake defaults)
+      const trailScore: number | null =
+        typeof summaryMetrics?.trailBrakingScore === "number" ? summaryMetrics.trailBrakingScore : null;
+      const throttleScore: number | null =
+        typeof summaryMetrics?.throttleSmoothness === "number" ? summaryMetrics.throttleSmoothness : null;
+      const scrubScore: number | null =
+        typeof summaryMetrics?.steeringScrub === "number" ? summaryMetrics.steeringScrub : null;
+      const gripPct: number | null =
+        typeof frictionCircle?.gripUtilizationPct === "number" ? frictionCircle.gripUtilizationPct : null;
+      const transitionEff: number | null =
+        typeof frictionCircle?.trailBrakingTransitionEfficiency === "number"
+          ? frictionCircle.trailBrakingTransitionEfficiency
+          : null;
+
+      const availableComponents = [
+        trailScore != null ? { val: trailScore, w: 0.35 } : null,
+        throttleScore != null ? { val: throttleScore, w: 0.25 } : null,
+        scrubScore != null ? { val: scrubScore, w: 0.2 } : null,
+        gripPct != null ? { val: gripPct, w: 0.2 } : null,
+      ].filter((x): x is { val: number; w: number } => x !== null);
+      const totalWeight = availableComponents.reduce((acc, c) => acc + c.w, 0);
+      const overallScore =
+        totalWeight > 0
+          ? Math.round(availableComponents.reduce((acc, c) => acc + c.val * (c.w / totalWeight), 0))
+          : null;
+
+      const flPress = summaryMetrics?.tyres?.FL?.pressure || null;
+      const frPress = summaryMetrics?.tyres?.FR?.pressure || null;
+      const hasTyrePressure = Boolean(flPress || frPress);
+      const decelText = summaryMetrics?.maxDecelG != null ? `${summaryMetrics.maxDecelG}G` : "N/A";
 
       const fallbackResult = {
         overallScore,
-        verdictTitle: trailScore < 75 
-          ? "Abrupt Trail-Braking Decay with Mid-Corner Understeer" 
-          : "Solid Pace with Traction Envelope Under-Utilization",
-        lapTimeObserved: summaryMetrics?.lapTime || "2:17.482",
-        estimatedTimeLost: lapComparison ? `+${lapComparison.totalTimeDeltaSeconds}s vs Pro` : "0.65s - 0.95s",
-        primaryLimiter: trailScore < 75 ? "Braking Release Rate & Scrub Angle" : "Traction Exit Hesitation",
-        executiveSummary: `Lap telemetry shows a competitive initial deceleration of ${summaryMetrics?.maxDecelG || 1.8}G, but the G-G friction envelope indicates a ${gripPct}% grip utilization rate with premature brake release into apex. Vehicle yaw response is impeded by high steering scrub (${scrubScore}/100), delaying full throttle application on exit.`,
+        verdictTitle:
+          trailScore == null
+            ? "AI Unavailable — Partial Deterministic Summary"
+            : trailScore < 75
+              ? "Abrupt Trail-Braking Decay Detected"
+              : "Deterministic Telemetry Summary",
+        lapTimeObserved: summaryMetrics?.lapTime || "N/A",
+        estimatedTimeLost:
+          lapComparison?.totalTimeDeltaSeconds != null
+            ? `+${lapComparison.totalTimeDeltaSeconds}s vs reference`
+            : "N/A",
+        primaryLimiter:
+          trailScore == null
+            ? "Insufficient telemetry metrics (AI offline)"
+            : trailScore < 75
+              ? "Braking Release Rate"
+              : "Traction / Exit Optimization",
+        executiveSummary: `Deterministic fallback (AI service unavailable). Peak braking decel: ${decelText}. Grip utilization: ${gripPct != null ? `${gripPct}%` : "N/A"}. Steering scrub score: ${scrubScore != null ? `${scrubScore}/100` : "N/A"}. Missing channels are reported as N/A rather than estimated.`,
         kpiRatings: [
           {
             name: "Trail Braking",
             score: trailScore,
-            status: trailScore >= 80 ? "Optimal" : trailScore >= 70 ? "Fair" : "Needs Work",
-            feedback: `Deceleration decay is squared off rather than circular (${transitionEff}/100 transition quality). Smooth the final 15% of brake pressure to carry higher rolling speed.`,
+            status:
+              trailScore == null
+                ? "No Data"
+                : trailScore >= 80
+                  ? "Optimal"
+                  : trailScore >= 70
+                    ? "Fair"
+                    : "Needs Work",
+            feedback:
+              trailScore == null
+                ? "No trail-braking score provided in telemetry payload."
+                : `Measured trail-braking score: ${trailScore}/100${transitionEff != null ? ` (transition efficiency ${transitionEff}/100)` : ""}.`,
           },
           {
             name: "Throttle Traction",
             score: throttleScore,
-            status: throttleScore >= 80 ? "Good" : "Fair",
-            feedback: "Progressive throttle application on corner exit with minimal micro-hesitations.",
+            status:
+              throttleScore == null
+                ? "No Data"
+                : throttleScore >= 80
+                  ? "Good"
+                  : "Fair",
+            feedback:
+              throttleScore == null
+                ? "No throttle smoothness score provided in telemetry payload."
+                : `Measured throttle progression score: ${throttleScore}/100.`,
           },
           {
             name: "Steering Efficiency",
             score: scrubScore,
-            status: scrubScore >= 80 ? "Optimal" : "Understeer",
-            feedback: "Excessive steering angle applied past apex, causing front tyre scrub and thermal buildup.",
+            status:
+              scrubScore == null
+                ? "No Data"
+                : scrubScore >= 80
+                  ? "Optimal"
+                  : "Needs Work",
+            feedback:
+              scrubScore == null
+                ? "No steering scrub score provided in telemetry payload."
+                : `Measured steering efficiency score: ${scrubScore}/100.`,
           },
           {
             name: "Tyre Management",
-            score: 86,
-            status: "Optimal",
-            feedback: `Hot pressures (${summaryMetrics?.tyres?.FL?.pressure || "27.2 psi"} FL, ${summaryMetrics?.tyres?.FR?.pressure || "27.4 psi"} FR) remain well within the working window.`,
+            score: null,
+            status: hasTyrePressure ? "Partial Data" : "No Data",
+            feedback: hasTyrePressure
+              ? `Reported pressures — FL: ${flPress || "N/A"}, FR: ${frPress || "N/A"}. No AI thermal verdict generated while offline.`
+              : "No tyre pressure or temperature channels provided.",
           },
           {
             name: "Chassis Balance",
-            score: 75,
-            status: (balancePreference || "").toLowerCase().includes("loose") || (balancePreference || "").toLowerCase().includes("oversteer") ? "Oversteer" : "Understeer",
-            feedback: `Mechanical roll balance is front-biased, restricting apex rotation in medium-speed complexes.`,
+            score: null,
+            status: "No Data",
+            feedback: "Balance score requires live AI synthesis or measured yaw/slip telemetry.",
           },
         ],
         cornerBreakdowns: (lapComparison?.cornerComparisons || []).slice(0, 4).map((c: any) => ({
           corner: c.corner,
           timeDelta: c.timeDelta > 0 ? `+${c.timeDelta}s` : `${c.timeDelta}s`,
-          driverInput: c.speedDelta < -3 ? "Abrupt brake release followed by steering over-correction" : "Early throttle lift with cautious commitment",
-          chassisResponse: "Front tyre slip angle peaks prematurely, washing wide of geometric apex",
-          actionableFix: `Trail brake 5m deeper while bleeding off pressure smoothly to carry ${Math.abs(c.speedDelta || 3)} km/h more apex speed.`,
+          driverInput: c.speedDelta < -3 ? "Lower apex speed vs reference" : "Closer to reference apex speed",
+          chassisResponse: "Measured against loaded benchmark lap (AI commentary offline).",
+          actionableFix:
+            c.speedDelta != null
+              ? `Compare braking release and minimum speed (Δ ${Math.abs(c.speedDelta)} km/h vs reference).`
+              : "Compare trace against reference lap.",
         })),
         driverCoaching: [
           {
             phase: "Braking & Entry",
             icon: "brake",
-            tip: "Trail the brake pedal down to 10% past turn-in instead of dropping directly from 60% to 0%.",
+            tip: "Trail the brake pedal smoothly past turn-in to avoid abrupt front pitch unloading.",
           },
           {
             phase: "Apex & Rotation",
             icon: "steer",
-            tip: "Unwind 5° of steering lock as you reach the apex kerb to let the front tyres generate lateral grip.",
+            tip: "Unwind steering lock progressively as you approach the exit kerb to reduce front scrub.",
           },
           {
             phase: "Exit & Power Delivery",
             icon: "throttle",
-            tip: "Commit to continuous throttle squeeze once the steering is unwinding; avoid mid-corner hesitations.",
+            tip: "Apply throttle smoothly once steering begins unwinding to maximize exit traction.",
           },
         ],
         setupAdjustments: [
@@ -339,23 +404,23 @@ Output ONLY valid JSON matching this schema:
             category: "Anti-Roll Bars",
             component: "Front Anti-Roll Bar",
             adjustment: "-1 click (Softer)",
-            rationale: "Reduces front roll resistance, promoting mechanical front-end bite and mid-corner rotation.",
+            rationale: "General starting adjustment if mid-corner understeer is observed (confirm on track).",
           },
           {
             category: "Brakes & Electronics",
             component: "Brake Bias",
             adjustment: "-0.5% (Rearward)",
-            rationale: "Shifts dynamic braking load rearward to aid vehicle rotation on trail-braking entry.",
+            rationale: "General starting adjustment for extra entry rotation if rear remains stable under braking.",
           },
           {
             category: "Dampers",
             component: "Front Low-Speed Bump",
             adjustment: "-1 click",
-            rationale: "Improves bump compliance over apex kerbing and prevents front wash under lateral transition.",
+            rationale: "General compliance adjustment if front skips over entry kerbs.",
           },
         ],
         adaptiveSetup: getDefaultAdaptiveSetup(car, track, driverStyle, balancePreference, game),
-        pitRadioMessage: `“Box this lap, telemetry looks clear. We're bleeding 3 tenths on entry by dropping the brake too fast. We've dialed in 1 click softer on the front ARB and bumped rear brake bias back half a percent. Get back out there and trust the front.”`,
+        pitRadioMessage: `“AI debrief service is currently unavailable, so this is a deterministic summary of the metrics you uploaded (${summaryMetrics?.lapTime || "no lap time provided"}). No missing channels were fabricated — verify live telemetry before making big changes.”`,
         isFallback: true,
       };
 

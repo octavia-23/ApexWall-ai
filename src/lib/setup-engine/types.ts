@@ -115,9 +115,11 @@ export interface SetupEngineResult {
   webResearch?: SimResearchReport;
   empiricalPriors?: {
     matchScope: "car_track" | "car_only" | "reference_only" | "none";
+    confidence: "HIGH" | "MEDIUM" | "LOW" | "NONE";
     sampleCount: number;
     creatorCount: number;
     topCreators: string[];
+    caveats: string[];
     deltaTransitions: string[];
   };
 }

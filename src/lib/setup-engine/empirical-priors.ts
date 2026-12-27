@@ -84,8 +84,12 @@ export interface ScopedContrastiveDelta {
   changes: Record<string, number>;
 }
 
+export type EmpiricalConfidence = "HIGH" | "MEDIUM" | "LOW" | "NONE";
+
 export interface EmpiricalPriorLookupResult {
   matchScope: "car_track" | "car_only" | "reference_only" | "none";
+  confidence: EmpiricalConfidence;
+  caveats: string[];
   normalizedGame: string;
   matchedCar: string | null;
   matchedTrack: string | null;
@@ -98,6 +102,35 @@ export interface EmpiricalPriorLookupResult {
   iracingSpec?: IRacingCarSpec;
   ams2TyreWindow?: { classKey: string; optimal_low_c: number; optimal_high_c: number; overheat_c: number };
   ams2Principles?: Array<{ topic: string; rule: string }>;
+}
+
+function assessClusterConfidence(
+  n: number,
+  creatorCount: number,
+  sessions: Record<string, number>
+): { confidence: EmpiricalConfidence; caveats: string[] } {
+  const caveats: string[] = [];
+  let confidence: EmpiricalConfidence;
+
+  if (n >= 10 || (n >= 6 && creatorCount >= 2)) {
+    confidence = "HIGH";
+  } else if (n >= 4) {
+    confidence = "MEDIUM";
+  } else if (n >= 2) {
+    confidence = "LOW";
+    caveats.push(`Small sample size (n=${n}): treat envelope as a weak prior only, not a definitive benchmark.`);
+  } else {
+    confidence = "NONE";
+  }
+
+  if (n >= 2 && creatorCount === 0) {
+    caveats.push("No attributed creator setups in this cluster (unknown driver pace/patch).");
+  }
+  const sessionKeys = Object.keys(sessions);
+  if (n >= 2 && sessionKeys.length === 1 && sessionKeys[0] === "unknown") {
+    caveats.push("All setups in this cluster have unknown session type (may mix qualifying, race, or wet trims).");
+  }
+  return { confidence, caveats };
 }
 
 const TRACK_ALIASES: Record<string, string> = {
@@ -325,6 +358,8 @@ export function lookupEmpiricalPriors(
     if (matched) {
       return {
         matchScope: "reference_only",
+        confidence: "MEDIUM",
+        caveats: ["Car physics target spec only — no raw iRacing .sto setup cluster included."],
         normalizedGame,
         matchedCar: matched,
         matchedTrack: normalizedTrack || null,
@@ -343,6 +378,8 @@ export function lookupEmpiricalPriors(
   if (normalizedGame === "ams2") {
     return {
       matchScope: "reference_only",
+      confidence: "LOW",
+      caveats: ["AMS2 tyre windows and tuning rules only — no raw AMS2 setup files in dataset."],
       normalizedGame,
       matchedCar: toSlug(car) || null,
       matchedTrack: normalizedTrack || null,
@@ -369,8 +406,18 @@ export function lookupEmpiricalPriors(
     const carCluster = BUNDLE.carPriors[`${normalizedGame}::${matchedCar}`];
 
     if (ctCluster) {
+      const { confidence, caveats } = assessClusterConfidence(
+        ctCluster.n,
+        ctCluster.creatorCount,
+        ctCluster.sessions
+      );
+      if (normalizedGame === "acc") {
+        caveats.push("Most ACC fields are raw click indices (idx), not physical units (mm/Nm/N/mm).");
+      }
       return {
         matchScope: "car_track",
+        confidence,
+        caveats,
         normalizedGame,
         matchedCar,
         matchedTrack: normalizedTrack,
@@ -384,8 +431,16 @@ export function lookupEmpiricalPriors(
     }
 
     if (carCluster) {
+      const { confidence, caveats } = assessClusterConfidence(
+        carCluster.n,
+        carCluster.creatorCount,
+        carCluster.sessions
+      );
+      caveats.push("Track not found in dataset; using cross-track car fallback envelope.");
       return {
         matchScope: "car_only",
+        confidence,
+        caveats,
         normalizedGame,
         matchedCar,
         matchedTrack: null,
@@ -402,6 +457,8 @@ export function lookupEmpiricalPriors(
   if (globalDeltas) {
     return {
       matchScope: "reference_only",
+      confidence: "LOW",
+      caveats: ["No matching car cluster; providing game-wide contrastive deltas only."],
       normalizedGame,
       matchedCar: null,
       matchedTrack: null,
@@ -416,6 +473,8 @@ export function lookupEmpiricalPriors(
 
   return {
     matchScope: "none",
+    confidence: "NONE",
+    caveats: [],
     normalizedGame,
     matchedCar: null,
     matchedTrack: null,
@@ -451,7 +510,10 @@ export function formatEmpiricalBriefForPrompt(res: EmpiricalPriorLookupResult): 
         ? `${res.matchedCar} @ ${res.matchedTrack} (n=${res.sampleCount} unique real setups)`
         : `${res.matchedCar} across all tracks — fallback car envelope (n=${res.sampleCount} unique real setups)`;
     const creatorNote = res.topCreators.length > 0 ? ` | attributed creators: ${res.topCreators.join(", ")}` : "";
-    lines.push(`• Scope: ${scopeLabel}${creatorNote}`);
+    lines.push(`• Scope: ${scopeLabel} | Confidence: ${res.confidence}${creatorNote}`);
+    if (res.caveats.length > 0) {
+      lines.push(`• Data Quality Caveats: ${res.caveats.join(" ")}`);
+    }
 
     const priorityKeys = [
       "cold_psi_f", "cold_psi_r", "camber_f", "camber_r", "arb_f", "arb_r",
