@@ -172,7 +172,6 @@ export const SetupVaultModal: React.FC<SetupVaultModalProps> = ({
         {currentSetupToSave && (
           <div className="vault-quick-save-strip">
             <div className="quick-save-info">
-              <span className="save-dot"></span>
               <span>Active Setup: <strong>{currentSetupToSave.car}</strong> @ {currentSetupToSave.track}</span>
             </div>
             <div className="quick-save-inputs">

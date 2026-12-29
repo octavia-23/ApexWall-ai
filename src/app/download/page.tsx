@@ -66,13 +66,11 @@ export default function DownloadPage() {
 
         <div className="flex items-center gap-3">
           {bridgeStatus?.connected ? (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="px-3 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
               <span>Bridge Active: {bridgeStatus.game}</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700/60 text-slate-400 text-xs font-mono">
-              <span className="w-2 h-2 rounded-full bg-amber-400/80" />
+            <div className="px-3 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 text-slate-400 text-xs font-mono">
               <span>Bridge Offline</span>
             </div>
           )}
@@ -83,9 +81,9 @@ export default function DownloadPage() {
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-10 sm:py-16">
         {/* Hero Section */}
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium mb-4">
             <Radio className="w-3.5 h-3.5" />
-            <span>ApexWall Rig Bridge v2.1 • Universal Windows Hub</span>
+            <span>ApexWall Rig Bridge v2.1 / Universal Windows Hub</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
@@ -132,19 +130,13 @@ export default function DownloadPage() {
         }`}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="relative flex items-center justify-center">
-                <span className={`w-3.5 h-3.5 rounded-full ${bridgeStatus?.connected ? "bg-emerald-400" : "bg-amber-400"}`} />
-                {bridgeStatus?.connected && (
-                  <span className="absolute w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping opacity-75" />
-                )}
-              </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-200">
                   {bridgeStatus?.connected ? "Bridge Connected & Streaming" : "Awaiting Local Bridge"}
                 </div>
                 <div className="text-xs text-slate-400 font-mono mt-0.5">
                   {bridgeStatus?.connected 
-                    ? `Active on ws://localhost:9001 • Target: ${bridgeStatus.game} • ${bridgeStatus.pointsCount} pts in memory`
+                    ? `Active on ws://localhost:9001  -  Target: ${bridgeStatus.game}  -  ${bridgeStatus.pointsCount} pts in memory`
                     : "Double-click Launch_ApexWall_Bridge.bat or ApexWall-Bridge.exe to begin listening"}
                 </div>
               </div>
@@ -299,7 +291,7 @@ export default function DownloadPage() {
 
       {/* Footer */}
       <footer className="h-12 border-t border-white/[0.08] flex items-center justify-between px-6 text-xs text-slate-500 font-mono">
-        <div>ApexWall AI v2.1 • Motorsport Engineering &amp; Telemetry Hub</div>
+        <div>ApexWall AI v2.1  -  Motorsport Engineering &amp; Telemetry Hub</div>
         <div className="flex items-center gap-4">
           <Link href="/" className="hover:text-slate-300 transition">Telemetry</Link>
           <a href="/downloads/ApexWall-Bridge.zip" download="ApexWall-Bridge.zip" className="text-blue-400 hover:text-blue-300 transition">Download (.zip)</a>

@@ -321,9 +321,9 @@ I have your active session telemetry and chassis telemetry synced. How does the 
             </div>
             <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-2 font-mono">
               <span className="text-slate-200 font-medium">{activeCar}</span>
-              <span>•</span>
+              <span> / </span>
               <span className="text-slate-300">{activeTrack}</span>
-              <span>•</span>
+              <span> / </span>
               <span className="text-slate-400">Sim: {activeSim}</span>
             </div>
           </div>
@@ -480,7 +480,6 @@ I have your active session telemetry and chassis telemetry synced. How does the 
               }`}
               title="Push-To-Talk Radio (Click or Press Wheel Button)"
             >
-              <span className={`w-2 h-2 rounded-full ${isListening ? "bg-red-500" : "bg-slate-400"}`} />
               <span className="hidden sm:inline">{isListening ? "Listening..." : "Radio PTT"}</span>
             </button>
           )}

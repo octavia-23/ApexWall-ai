@@ -272,11 +272,11 @@ export const SetupMorphModal: React.FC<SetupMorphModalProps> = ({
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {[
-                  { id: "optimum", label: "Optimum Dry", desc: "100% Grip", dot: "bg-emerald-400" },
-                  { id: "greasy", label: "Greasy Hot", desc: "Thermal Slide", dot: "bg-amber-400" },
-                  { id: "green", label: "Green Track", desc: "Low Grip", dot: "bg-emerald-500" },
-                  { id: "damp", label: "Damp / Mixed", desc: "Slick Kerbs", dot: "bg-cyan-400" },
-                  { id: "wet", label: "Heavy Wet", desc: "Standing Water", dot: "bg-blue-400" },
+                  { id: "optimum", label: "Optimum Dry", desc: "100% Grip" },
+                  { id: "greasy", label: "Greasy Hot", desc: "Thermal Slide" },
+                  { id: "green", label: "Green Track", desc: "Low Grip" },
+                  { id: "damp", label: "Damp / Mixed", desc: "Slick Kerbs" },
+                  { id: "wet", label: "Heavy Wet", desc: "Standing Water" },
                 ].map((item) => (
                   <button
                     key={item.id}

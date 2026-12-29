@@ -151,8 +151,7 @@ export const SuspensionKinematicsVisualizer: React.FC<SuspensionKinematicsVisual
       <div className="p-6 rounded-xl border border-white/10 bg-slate-900/80 backdrop-blur-md space-y-4">
         <div className="flex items-center justify-between border-b border-white/5 pb-3">
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
               Interactive 2D Roll Center & Kinematic Geometry Visualizer ({activeAxle.toUpperCase()})
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -235,32 +234,34 @@ export const SuspensionKinematicsVisualizer: React.FC<SuspensionKinematicsVisual
                 strokeWidth="2.5"
               />
               {/* Wheel Rim Center */}
-              <circle cx={wcX} cy={wcY} r="8" fill="#475569" stroke="#94a3b8" strokeWidth="2" />
+              <rect x={wcX - 4} y={wcY - 4} width="8" height="8" fill="#475569" stroke="#94a3b8" strokeWidth="1.5" />
             </g>
 
             {/* Inboard Pivot Joints */}
-            <circle cx={uInX} cy={uInY} r="5" fill="#f59e0b" stroke="#ffffff" strokeWidth="1.5" />
-            <circle cx={lInX} cy={lInY} r="5" fill="#f59e0b" stroke="#ffffff" strokeWidth="1.5" />
+            <rect x={uInX - 3} y={uInY - 3} width="6" height="6" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.5" />
+            <rect x={lInX - 3} y={lInY - 3} width="6" height="6" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.5" />
 
             {/* Outboard Ball Joints */}
-            <circle cx={uOutX} cy={uOutY} r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
-            <circle cx={lOutX} cy={lOutY} r="5" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.5" />
+            <rect x={uOutX - 3} y={uOutY - 3} width="6" height="6" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.5" />
+            <rect x={lOutX - 3} y={lOutY - 3} width="6" height="6" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.5" />
 
             {/* Instant Center (IC) Marker */}
-            <circle cx={icX} cy={icY} r="6" fill="#ec4899" stroke="#ffffff" strokeWidth="2" />
-            <text x={icX + 10} y={icY + 4} fill="#ec4899" fontSize="11" fontWeight="bold" fontFamily="monospace">
+            <line x1={icX - 5} y1={icY} x2={icX + 5} y2={icY} stroke="#cbd5e1" strokeWidth="2" />
+            <line x1={icX} y1={icY - 5} x2={icX} y2={icY + 5} stroke="#cbd5e1" strokeWidth="2" />
+            <text x={icX + 10} y={icY + 4} fill="#cbd5e1" fontSize="11" fontWeight="bold" fontFamily="monospace">
               IC ({ic.y}, {ic.z}mm)
             </text>
 
             {/* Kinematic Roll Center (RC) Marker on Centerline */}
-            <circle cx={rcX} cy={rcY} r="7" fill="#ef4444" stroke="#ffffff" strokeWidth="2" />
-            <text x={rcX + 12} y={rcY - 4} fill="#ef4444" fontSize="12" fontWeight="bold" fontFamily="monospace">
+            <line x1={rcX - 6} y1={rcY} x2={rcX + 6} y2={rcY} stroke="#ffffff" strokeWidth="2" />
+            <line x1={rcX} y1={rcY - 6} x2={rcX} y2={rcY + 6} stroke="#ffffff" strokeWidth="2" />
+            <text x={rcX + 12} y={rcY - 4} fill="#ffffff" fontSize="12" fontWeight="bold" fontFamily="monospace">
               RC ({axleData.staticRollCenterHeightMm} mm)
             </text>
 
             {/* Contact Patch Center */}
-            <circle cx={cpX} cy={cpY} r="5" fill="#22c55e" stroke="#ffffff" strokeWidth="1.5" />
-            <text x={cpX - 25} y={cpY + 16} fill="#22c55e" fontSize="10" fontFamily="monospace">
+            <rect x={cpX - 3} y={cpY - 3} width="6" height="6" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.5" />
+            <text x={cpX - 25} y={cpY + 16} fill="#cbd5e1" fontSize="10" fontFamily="monospace">
               CP ({Math.round(hp.contactPatch.y)}mm)
             </text>
           </svg>
@@ -428,12 +429,11 @@ export const SuspensionKinematicsVisualizer: React.FC<SuspensionKinematicsVisual
       </div>
 
       {/* Race Engineer Kinematics Diagnosis Card */}
-      <div className="p-5 rounded-xl border border-blue-500/20 bg-blue-950/20 backdrop-blur-md space-y-3">
+      <div className="p-5 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur-md space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-ping" />
-            <h4 className="text-xs font-mono uppercase tracking-wider text-blue-400 font-semibold">
-              Chief Race Engineer Kinematics Synthesis
+            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-200 font-semibold">
+              Kinematics Analysis
             </h4>
           </div>
           <span className="text-[11px] font-mono text-slate-400">

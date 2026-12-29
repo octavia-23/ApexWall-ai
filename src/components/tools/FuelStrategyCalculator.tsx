@@ -341,8 +341,7 @@ export const FuelStrategyCalculator: React.FC<FuelStrategyCalculatorProps> = ({
       <div className="fuel-strategy-footer">
         <div className="lift-coast-card">
           <div className="lift-coast-header">
-            <span className="eco-dot"></span>
-            <span className="eco-title">RACE ENGINEER LIFT-AND-COAST TACTICAL VERDICT</span>
+            <span className="eco-title">Lift-and-Coast Strategy</span>
           </div>
           <p className="eco-advice">{result.liftAndCoast.advice}</p>
         </div>

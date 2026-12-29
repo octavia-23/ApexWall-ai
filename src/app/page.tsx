@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { CockpitNavbar } from "@/components/CockpitNavbar";
-import { WorkspaceMode } from "@/components/ModeNavigation";
+import { WorkspaceMode } from "@/types/workspace";
 import { SetupGenerator } from "@/components/setup/SetupGenerator";
-import { TelemetryAnalyzer } from "@/components/telemetry/TelemetryAnalyzer";
+import { TelemetryWorkbench } from "@/components/workbench/TelemetryWorkbench";
 import { LiveTelemetryHUD } from "@/components/telemetry/LiveTelemetryHUD";
 import { StrategyTools } from "@/components/tools/StrategyTools";
 import { SetupVaultModal } from "@/components/vault/SetupVaultModal";
@@ -182,7 +182,7 @@ export default function Home() {
           </div>
 
           <div style={{ display: mode === "telemetry" ? "block" : "none" }}>
-            <TelemetryAnalyzer
+            <TelemetryWorkbench
               onLoadingChange={setIsLoading}
               onApplyToSetup={handleApplyToSetup}
               onTelemetryAnalyzed={(res, file) => {
@@ -223,7 +223,7 @@ export default function Home() {
           </div>
 
           <div style={{ display: mode === "live" ? "block" : "none" }}>
-            <LiveTelemetryHUD />
+            <LiveTelemetryHUD isActive={mode === "live"} />
           </div>
         </main>
       </div>

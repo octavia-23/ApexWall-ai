@@ -274,11 +274,11 @@ export const SetupMorphTool: React.FC<SetupMorphToolProps> = ({
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
                 {[
-                  { id: "optimum", label: "Optimum Dry", dot: "bg-emerald-400" },
-                  { id: "greasy", label: "Greasy Hot", dot: "bg-amber-400" },
-                  { id: "green", label: "Green Track", dot: "bg-emerald-500" },
-                  { id: "damp", label: "Damp Track", dot: "bg-cyan-400" },
-                  { id: "wet", label: "Full Wet", dot: "bg-blue-400" },
+                  { id: "optimum", label: "Optimum Dry" },
+                  { id: "greasy", label: "Greasy Hot" },
+                  { id: "green", label: "Green Track" },
+                  { id: "damp", label: "Damp Track" },
+                  { id: "wet", label: "Full Wet" },
                 ].map((item) => (
                   <button
                     key={item.id}

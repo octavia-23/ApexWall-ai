@@ -124,8 +124,7 @@ export const LapTimeSimulatorViewer: React.FC<LapTimeSimulatorViewerProps> = ({
       <div className="p-6 rounded-xl border border-white/10 bg-slate-900/80 backdrop-blur-md space-y-4">
         <div className="flex items-center justify-between border-b border-white/5 pb-3">
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
               Quasi-Static Velocity Profile (Forward-Backward Solver)
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">

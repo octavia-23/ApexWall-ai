@@ -315,7 +315,6 @@ export const TyrePressureCalculator: React.FC<TyrePressureCalculatorProps> = ({
         {/* Engineer Notes & Apply Bar */}
         <div className="calc-action-bar">
           <div className="calc-notes-text">
-            <span className="notes-dot"></span>
             <span>{result.circuitLoadingNotes}</span>
           </div>
 

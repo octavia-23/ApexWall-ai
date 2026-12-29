@@ -118,8 +118,8 @@ export const EngineerMessageContent: React.FC<FormatterProps> = ({ content, role
     // Check for Header (e.g. "**Telemetry snapshot:**", "### Next Steps", "- **Next steps:**")
     const headerMatch =
       line.match(/^(?:###|##)\s*(.*)/) ||
-      line.match(/^[-*•]?\s*\*\*(.*?)\*\*:?$/) ||
-      line.match(/^[-*•]?\s*\*\*([A-Za-z0-9\s—–-]+:?)\*\*(.*)$/);
+      line.match(/^[-* / ]?\s*\*\*(.*?)\*\*:?$/) ||
+      line.match(/^[-* / ]?\s*\*\*([A-Za-z0-9\s—–-]+:?)\*\*(.*)$/);
 
     // If it looks like a section header (e.g. "Telemetry snapshot", "Next steps", "Recommendations")
     const isSectionHeader =
@@ -167,7 +167,7 @@ export const EngineerMessageContent: React.FC<FormatterProps> = ({ content, role
     }
 
     // Check for Telemetry Data Point or Bullet Item
-    const bulletMatch = line.match(/^[-*•]\s+(.*)/);
+    const bulletMatch = line.match(/^[-* / ]\s+(.*)/);
     if (bulletMatch) {
       const itemText = bulletMatch[1];
       // If it contains engineering metrics (slip ratio, load shift, ERS, temps, G, delta, %)
@@ -307,7 +307,7 @@ export const EngineerMessageContent: React.FC<FormatterProps> = ({ content, role
         if (block.type === "bullet_item") {
           return (
             <div key={idx} className="flex items-start gap-2 text-xs text-slate-300 pl-1">
-              <span className="text-slate-400 text-sm leading-none mt-0.5 shrink-0 select-none">•</span>
+              <span className="text-slate-400 text-sm leading-none mt-0.5 shrink-0 select-none"> / </span>
               <span className="leading-relaxed">{formatInlineText(block.lines[0])}</span>
             </div>
           );

@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import { WorkspaceMode } from "@/components/ModeNavigation";
+import { WorkspaceMode } from "@/types/workspace";
 import { Activity, Sliders, MessageSquare, Timer, Radio, Moon, Sun, ShieldCheck, Download, Gauge } from "lucide-react";
 import Link from "next/link";
 
@@ -65,10 +65,10 @@ export const CockpitNavbar: React.FC<CockpitNavbarProps> = ({
         {/* LEFT: Brand */}
         <div className="flex items-center gap-3 flex-shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-[#d4a373] flex items-center justify-center text-slate-950 font-black text-xs tracking-tight shadow-sm shadow-[#d4a373]/30">
+            <div className="w-5 h-5 rounded bg-white text-slate-950 flex items-center justify-center font-bold text-[10px] tracking-tight">
               AW
             </div>
-            <span className="font-bold text-sm tracking-tight text-white font-sans">
+            <span className="font-semibold text-xs tracking-tight text-white font-sans">
               ApexWall
             </span>
           </div>
@@ -76,7 +76,7 @@ export const CockpitNavbar: React.FC<CockpitNavbarProps> = ({
 
         {/* CENTER: Segmented Mode Controller */}
         <nav aria-label="Workspace Navigation" className="flex items-center">
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-white/[0.03] border border-white/[0.08] gap-0.5">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08] gap-0.5">
             {modes.map((m) => {
               const isActive = mode === m.id;
               return (
@@ -86,11 +86,11 @@ export const CockpitNavbar: React.FC<CockpitNavbarProps> = ({
                   onClick={() => onChangeMode(m.id)}
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs transition-all ${
                     isActive
-                      ? "bg-[#d4a373] text-slate-950 font-bold shadow-sm shadow-[#d4a373]/25"
-                      : "text-slate-400 hover:text-white hover:bg-white/[0.05]"
+                      ? "bg-white/10 text-white font-medium border border-white/10 shadow-sm"
+                      : "text-slate-400 hover:text-white hover:bg-white/[0.03]"
                   }`}
                 >
-                  <span className="text-[11px]">{m.icon}</span>
+                  <span className="text-[11px] opacity-80">{m.icon}</span>
                   <span className="hidden sm:inline">{m.label}</span>
                 </button>
               );
@@ -160,10 +160,9 @@ export const CockpitNavbar: React.FC<CockpitNavbarProps> = ({
             title="Open Setup Vault & Parameter Comparison"
           >
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3" />
-              <path d="M21 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3" />
-              <path d="M4 12h16" />
-              <circle cx="12" cy="12" r="3" />
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="12" y1="10" x2="12" y2="14" />
+              <line x1="10" y1="12" x2="14" y2="12" />
             </svg>
             <span className="hidden md:inline">Vault</span>
             {savedSetupsCount > 0 && (
@@ -182,9 +181,9 @@ export const CockpitNavbar: React.FC<CockpitNavbarProps> = ({
                 className="flex items-center gap-1.5 py-1 px-2 rounded-md bg-white/[0.03] border border-white/[0.08] hover:border-slate-500 text-xs font-medium"
               >
                 {avatarUrl ? (
-                  <img src={avatarUrl} alt={displayName} className="w-4 h-4 rounded-full object-cover" />
+                  <img src={avatarUrl} alt={displayName} className="w-4 h-4 rounded object-cover" />
                 ) : (
-                  <div className="w-4 h-4 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-[9px]">
+                  <div className="w-4 h-4 rounded bg-zinc-800 border border-white/10 text-slate-300 font-mono font-bold flex items-center justify-center text-[9px]">
                     {initial}
                   </div>
                 )}

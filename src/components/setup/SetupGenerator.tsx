@@ -250,7 +250,7 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
     (result.sections || []).forEach((sec) => {
       text += `[${sec.title.toUpperCase()}]\n`;
       (sec.items || []).forEach((it) => {
-        text += `  • ${it.label}: ${it.value}\n`;
+        text += `   -  ${it.label}: ${it.value}\n`;
       });
       text += `\n`;
     });
@@ -308,18 +308,18 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
               onClick={() => setEnableWebResearch(!enableWebResearch)}
               className={`action-btn transition-all ${
                 enableWebResearch
-                  ? "bg-[#d4a373]/15 border-[#d4a373]/40 text-[#f7ebe1]"
+                  ? "bg-[#38bdf8]/15 border-[#38bdf8]/40 text-[#f7ebe1]"
                   : "bg-white/5 border-white/10 text-slate-400 hover:text-slate-200"
               }`}
               title="Toggle Live Web Research: Searches live sim-racing benchmarks, community setups, BOP, and patch notes"
             >
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" className={enableWebResearch ? "text-[#d4a373]" : "text-slate-500"}>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" className={enableWebResearch ? "text-[#38bdf8]" : "text-slate-500"}>
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="2" y1="12" x2="22" y2="12"></line>
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
               </svg>
               <span>Live Web Research</span>
-              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${enableWebResearch ? "bg-[#d4a373]/25 text-[#f7ebe1]" : "bg-white/10 text-slate-400"}`}>
+              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${enableWebResearch ? "bg-[#38bdf8]/25 text-[#f7ebe1]" : "bg-white/10 text-slate-400"}`}>
                 {enableWebResearch ? "ON" : "OFF"}
               </span>
             </button>
@@ -330,17 +330,17 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
                 onClick={() => setDeepResearchMode(!deepResearchMode)}
                 className={`action-btn transition-all ${
                   deepResearchMode
-                    ? "bg-[#d4a373]/20 border-[#d4a373] text-[#f7ebe1] shadow-[0_0_12px_rgba(212,163,115,0.2)]"
+                    ? "bg-[#38bdf8]/20 border-[#38bdf8] text-[#f7ebe1] shadow-[0_0_12px_rgba(56, 189, 248, 0.2)]"
                     : "bg-white/5 border-white/10 text-slate-400 hover:text-slate-200"
                 }`}
                 title="Deep Research Mode: Crawls full web pages, extracts garage setup tables, wheel rates, and community patch notes"
               >
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" className={deepResearchMode ? "text-[#d4a373]" : "text-slate-500"}>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" className={deepResearchMode ? "text-[#38bdf8]" : "text-slate-500"}>
                   <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                   <circle cx="10" cy="10" r="3"></circle>
                 </svg>
                 <span>Deep Crawl</span>
-                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${deepResearchMode ? "bg-[#d4a373]/30 text-white" : "bg-white/10 text-slate-400"}`}>
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${deepResearchMode ? "bg-[#38bdf8]/30 text-white" : "bg-white/10 text-slate-400"}`}>
                   {deepResearchMode ? "DEEP" : "STD"}
                 </span>
               </button>
@@ -446,7 +446,7 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
             <div className="mb-4 p-3 rounded-lg border border-white/10 bg-white/[0.03] text-xs text-slate-300">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 truncate mr-2">
-                  <span className="font-semibold text-[#d4a373]">
+                  <span className="font-semibold text-[#38bdf8]">
                     Active Baseline: {activeBaseline.name || activeBaseline.car || "Imported Setup"}
                   </span>
                   <span className="text-slate-400 text-[11px]">
@@ -475,7 +475,7 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
                 <div className="mt-2.5 pt-2 border-t border-white/10 space-y-2 max-h-48 overflow-y-auto text-[11px]">
                   {activeBaseline.sections.map((sec: any, i: number) => (
                     <div key={i}>
-                      <span className="text-[#d4a373] font-semibold text-[10.5px] uppercase block mb-1">
+                      <span className="text-[#38bdf8] font-semibold text-[10.5px] uppercase block mb-1">
                         {sec.title}
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
@@ -936,10 +936,10 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
 
             {/* LIVE SIM WEB RESEARCH & BENCHMARKS */}
             {result.webResearch?.sources && result.webResearch.sources.length > 0 && (
-              <div className="p-3.5 rounded-xl border border-[#d4a373]/25 bg-[#d4a373]/[0.03] text-xs my-2.5 font-sans">
+              <div className="p-3.5 rounded-xl border border-[#38bdf8]/25 bg-[#38bdf8]/[0.03] text-xs my-2.5 font-sans">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-md bg-[#d4a373]/15 border border-[#d4a373]/30 flex items-center justify-center text-[#d4a373]">
+                    <div className="w-6 h-6 rounded-md bg-[#38bdf8]/15 border border-[#38bdf8]/30 flex items-center justify-center text-[#38bdf8]">
                       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2">
                         <circle cx="12" cy="12" r="10"></circle>
                         <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -955,7 +955,7 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
                           </span>
                         )}
                       </div>
-                      <span className="text-[10.5px] text-[#d4a373] font-mono">({result.webResearch.sources.length} sources verified{result.webResearch.deepExtracts ? `, ${result.webResearch.deepExtracts.length} deep-crawled` : ""})</span>
+                      <span className="text-[10.5px] text-[#38bdf8] font-mono">({result.webResearch.sources.length} sources verified{result.webResearch.deepExtracts ? `, ${result.webResearch.deepExtracts.length} deep-crawled` : ""})</span>
                     </div>
                   </div>
                   <button
@@ -977,10 +977,10 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
                         </div>
                         <div className="space-y-1.5">
                           {result.webResearch.deepExtracts.map((ext, eIdx) => (
-                            <div key={eIdx} className="p-2.5 rounded-lg bg-black/60 border border-[#d4a373]/25 text-[11px]">
+                            <div key={eIdx} className="p-2.5 rounded-lg bg-black/60 border border-[#38bdf8]/25 text-[11px]">
                               <div className="flex items-center justify-between gap-2 mb-1.5">
                                 <span className="font-semibold text-white truncate">{ext.title}</span>
-                                <span className="text-[10px] font-mono text-[#d4a373] bg-[#d4a373]/15 px-1.5 py-0.5 rounded shrink-0">{ext.domain}</span>
+                                <span className="text-[10px] font-mono text-[#38bdf8] bg-[#38bdf8]/15 px-1.5 py-0.5 rounded shrink-0">{ext.domain}</span>
                               </div>
                               {ext.extractedParameters && (
                                 <div className="flex flex-wrap gap-1.5 mb-1.5">
@@ -994,7 +994,7 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
                               <ul className="space-y-1 text-slate-300 italic">
                                 {ext.keyExcerpts.slice(0, 2).map((exc, xIdx) => (
                                   <li key={xIdx} className="flex items-start gap-1">
-                                    <span className="text-[#d4a373] shrink-0 font-bold not-italic">“</span>
+                                    <span className="text-[#38bdf8] shrink-0 font-bold not-italic">“</span>
                                     <span>{exc}”</span>
                                   </li>
                                 ))}
@@ -1012,14 +1012,14 @@ export const SetupGenerator: React.FC<SetupGeneratorProps> = ({
                           href={src.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2.5 rounded-lg border border-white/5 bg-black/40 hover:bg-black/60 hover:border-[#d4a373]/30 transition-all flex flex-col justify-between group text-left"
+                          className="p-2.5 rounded-lg border border-white/5 bg-black/40 hover:bg-black/60 hover:border-[#38bdf8]/30 transition-all flex flex-col justify-between group text-left"
                         >
                           <div>
                             <div className="flex items-center justify-between gap-2 mb-1">
-                              <span className="text-[10px] font-mono text-[#d4a373] bg-[#d4a373]/10 px-1.5 py-0.5 rounded">
+                              <span className="text-[10px] font-mono text-[#38bdf8] bg-[#38bdf8]/10 px-1.5 py-0.5 rounded">
                                 {src.domain}
                               </span>
-                              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-500 group-hover:text-[#d4a373] transition-colors">
+                              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-500 group-hover:text-[#38bdf8] transition-colors">
                                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
                                 <polyline points="15 3 21 3 21 9"></polyline>
                                 <line x1="10" y1="14" x2="21" y2="3"></line>

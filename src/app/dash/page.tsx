@@ -221,11 +221,9 @@ export default function CockpitDDUPage() {
           </Link>
           <span className="text-white/20">|</span>
           <div className="flex items-center gap-2">
-            <span
-              className={`w-2 h-2 rounded-full ${
-                isConnected ? "bg-emerald-400 animate-pulse" : "bg-red-500"
-              }`}
-            />
+            <span className="text-[10px] font-mono text-slate-500">
+              [{isConnected ? "Online" : "Offline"}]
+            </span>
             <span className="text-xs font-mono text-slate-300 uppercase tracking-wider font-semibold">
               {activeGame}
             </span>

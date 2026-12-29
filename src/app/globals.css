@@ -17,27 +17,27 @@
   --bg-inset-hover: #212938;
 
   /* Frosted Hairline Glass Borders */
-  --border-subtle: rgba(241, 245, 249, 0.08);
+  --border-subtle: rgba(241, 245, 249, 0.07);
   --border-default: rgba(241, 245, 249, 0.12);
-  --border-strong: rgba(212, 163, 115, 0.35);
-  --border-accent: #d4a373;
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-accent: #38bdf8;
 
   /* Glare-Free Soft Chalk & Zinc Typography */
-  --text-primary: #f1f5f9;
+  --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --text-dim: #475569;
 
-  /* Locode Golden Sand & Desert Terracotta Accents */
-  --accent-blue: #d4a373;
-  --accent-blue-hover: #e2b88e;
-  --accent-blue-subtle: rgba(212, 163, 115, 0.14);
-  --accent-copper: #d4a373;
-  --accent-copper-hover: #e2b88e;
-  --accent-copper-subtle: rgba(212, 163, 115, 0.14);
-  --accent-gold: #d4a373;
-  --accent-gold-hover: #e2b88e;
-  --accent-gold-subtle: rgba(212, 163, 115, 0.14);
+  /* Engineering Precision Accents */
+  --accent-blue: #38bdf8;
+  --accent-blue-hover: #0ea5e9;
+  --accent-blue-subtle: rgba(56, 189, 248, 0.12);
+  --accent-copper: #f97316;
+  --accent-copper-hover: #ea580c;
+  --accent-copper-subtle: rgba(249, 115, 22, 0.12);
+  --accent-gold: #f59e0b;
+  --accent-gold-hover: #d97706;
+  --accent-gold-subtle: rgba(245, 158, 11, 0.12);
 
   /* Status & Telemetry */
   --status-emerald: #34d399;
@@ -165,187 +165,8 @@ button, input, select, textarea, optgroup {
 }
 
 /* ==========================================================================
-   HEADER & TOP NAV
-   ========================================================================== */
-
-.top-nav {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(8, 10, 13, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-subtle);
-  height: 56px;
-}
-
-.nav-inner {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 24px;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.nav-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-}
-
-.nav-logo-mark {
-  width: 28px;
-  height: 28px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-primary);
-  flex-shrink: 0;
-}
-
-.nav-brand-title {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.nav-brand-name {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-}
-
-.nav-brand-subtitle {
-  font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 400;
-  display: none;
-}
-@media (min-width: 640px) {
-  .nav-brand-subtitle { display: inline-block; }
-}
-
-.nav-status-group {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.status-indicator-pill {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  padding: 4px 10px;
-  border-radius: 9999px;
-}
-
-.status-dot,
-.toggle-dot,
-.legend-dot,
-.demo-dot,
-.pulse-dot,
-.eco-dot,
-.notes-dot,
-.save-dot,
-.verdict-dot,
-.hover-dot-pulse,
-.seg-indicator,
-.weather-indicator,
-.badge-dot,
-.badge-dot-cyan,
-.spec-dot {
-  display: none !important;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
-}
-
-/* ==========================================================================
-   WORKSPACE MODE CONTROLLER (SEGMENTED TABS)
-   ========================================================================== */
-
-.console-mode-container {
-  max-width: 1440px;
-  margin: 18px auto 0;
-  padding: 0 24px;
-}
-
-.mode-switcher-bar {
-  display: inline-flex;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 3px;
-  gap: 3px;
-}
-
-.mode-toggle-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 16px;
-  border-radius: 6px;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  position: relative;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-  transform: translateZ(0);
-}
-
-.mode-toggle-btn:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.mode-toggle-btn:active {
-  transform: scale(0.98);
-}
-
-.mode-toggle-btn.active {
-  background: var(--bg-surface-elevated);
-  color: var(--text-primary);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  border-color: var(--border-default);
-}
-
-.mode-toggle-btn .mode-badge {
-  font-size: 10px;
-  font-family: var(--font-mono);
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--accent-blue-subtle);
-  color: var(--accent-blue);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-}
-
-/* ==========================================================================
    PANEL LAYOUT & GRID
    ========================================================================== */
-
-.main-content {
-  max-width: 1440px;
-  margin: 16px auto 48px;
-  padding: 0 24px;
-}
 
 .layout {
   display: grid;
@@ -424,10 +245,7 @@ button, input, select, textarea, optgroup {
   border: 1px solid var(--border-subtle);
 }
 
-.badge-dot,
-.badge-dot-cyan {
-  display: none !important;
-}
+
 
 /* ==========================================================================
    FORMS & INPUT FIELDS
@@ -609,12 +427,7 @@ textarea {
   letter-spacing: 0.04em;
 }
 
-.demo-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent-blue);
-}
+
 
 .demo-presets-row {
   display: grid;
@@ -649,7 +462,7 @@ textarea {
 }
 
 .demo-btn.active {
-  background: rgba(212, 163, 115, 0.12);
+  background: rgba(56, 189, 248, 0.12);
   border-color: var(--accent-blue);
   box-shadow: 0 0 0 1px var(--accent-blue);
 }
@@ -668,16 +481,16 @@ textarea {
 }
 
 .demo-btn.active .demo-btn-title {
-  color: #d4a373;
+  color: #38bdf8;
 }
 
 .demo-active-pill {
   font-size: 9px;
   font-family: var(--font-mono);
   font-weight: 700;
-  color: #d4a373;
-  background: rgba(212, 163, 115, 0.18);
-  border: 1px solid rgba(212, 163, 115, 0.4);
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
   padding: 1px 5px;
   border-radius: 3px;
   letter-spacing: 0.05em;
@@ -932,12 +745,12 @@ textarea {
 
 .action-btn-accent {
   background: var(--accent-blue-subtle);
-  border-color: rgba(212, 163, 115, 0.35);
-  color: #d4a373;
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
 }
 
 .action-btn-accent:hover {
-  background: rgba(212, 163, 115, 0.22);
+  background: rgba(56, 189, 248, 0.22);
   color: #f7ebe1;
   border-color: var(--accent-blue);
 }
@@ -1022,9 +835,7 @@ textarea {
   border: 1px solid var(--border-subtle);
 }
 
-.spec-dot {
-  display: none !important;
-}
+
 
 .loading-state {
   padding: 70px 24px;
@@ -1290,16 +1101,12 @@ textarea {
   border-color: var(--border-default);
 }
 
-.toggle-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-.dot-speed { background: var(--tel-speed); }
-.dot-dualspeed { background: var(--status-amber); }
-.dot-timedelta { background: #34D399; }
-.dot-steer { background: var(--tel-steer); }
-.dot-gear { background: var(--tel-gear); }
+
+
+
+
+
+
 
 /* Benchmark Overlay Banner */
 .benchmark-strip {
@@ -1847,12 +1654,7 @@ textarea {
   gap: 6px;
 }
 
-.verdict-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--tel-speed);
-}
+
 
 .verdict-tag {
   font-size: 9.5px;
@@ -1869,14 +1671,10 @@ textarea {
   line-height: 1.45;
 }
 
-.legend-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.dot-rose { background: var(--status-rose); }
-.dot-emerald { background: var(--status-emerald); }
-.dot-amber { background: var(--status-amber); }
+
+
+
+
 
 /* ==========================================================================
    4-CORNER TYRE DYNAMICS HUD
@@ -2186,12 +1984,7 @@ textarea {
   gap: 6px;
 }
 
-.pulse-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent-blue);
-}
+
 
 .coaching-tip {
   font-size: 11.5px;
@@ -2801,12 +2594,7 @@ textarea {
   padding-bottom: 5px;
 }
 
-.hover-dot-pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--tel-speed);
-}
+
 
 .hover-card-title {
   font-size: 11px;
@@ -3010,8 +2798,8 @@ textarea {
 }
 
 .replay-play-btn.active {
-  background: #d4a373;
-  border-color: #d4a373;
+  background: #38bdf8;
+  border-color: #38bdf8;
   color: #0B0E14;
 }
 
@@ -3115,9 +2903,9 @@ textarea {
 }
 
 .replay-pill-toggle.active-ghost {
-  background: rgba(212, 163, 115, 0.12);
-  border-color: rgba(212, 163, 115, 0.4);
-  color: #d4a373;
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
   font-weight: 600;
 }
 
@@ -3177,17 +2965,11 @@ textarea {
   gap: 14px;
 }
 
-.dot-pedals {
-  background: #10B981;
-}
 
-.dot-purple {
-  background: #A855F7;
-}
 
-.dot-slate {
-  background: #94A3B8;
-}
+
+
+
 
 .trackmap-corners-strip {
   display: flex;
@@ -3677,13 +3459,7 @@ textarea {
   max-width: 700px;
 }
 
-.notes-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--status-emerald);
-  flex-shrink: 0;
-}
+
 
 .calc-apply-btn {
   display: inline-flex;
@@ -3941,12 +3717,7 @@ textarea {
   gap: 8px;
 }
 
-.eco-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--status-cyan);
-}
+
 
 .eco-title {
   font-family: var(--font-mono);
@@ -4061,7 +3832,7 @@ textarea {
 
 .vault-quick-save-strip {
   padding: 10px 22px;
-  background: rgba(212, 163, 115, 0.08);
+  background: rgba(56, 189, 248, 0.08);
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
@@ -4084,12 +3855,7 @@ textarea {
   color: var(--text-secondary);
 }
 
-.save-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent-blue);
-}
+
 
 .quick-save-inputs {
   display: flex;
@@ -4250,8 +4016,8 @@ textarea {
 }
 
 .card-load-btn {
-  background: rgba(212, 163, 115, 0.16);
-  border: 1px solid rgba(212, 163, 115, 0.4);
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
   color: var(--accent-blue);
   font-family: var(--font-mono);
   font-size: 10.5px;

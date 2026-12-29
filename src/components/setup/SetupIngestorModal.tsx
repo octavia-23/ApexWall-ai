@@ -398,13 +398,13 @@ export const SetupIngestorModal: React.FC<SetupIngestorModalProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => handleLoadPreset(preset)}
-                  className="px-3 py-2 rounded-lg border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06] hover:border-[#d4a373]/50 text-left transition-all"
+                  className="px-3 py-2 rounded-lg border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.06] hover:border-[#38bdf8]/50 text-left transition-all"
                 >
                   <div className="text-slate-200 font-medium truncate">
                     {preset.name}
                   </div>
                   <div className="text-[10.5px] text-slate-400 mt-0.5">
-                    {preset.sim} • {preset.filename}
+                    {preset.sim}  -  {preset.filename}
                   </div>
                 </button>
               ))}
@@ -417,7 +417,7 @@ export const SetupIngestorModal: React.FC<SetupIngestorModalProps> = ({
               type="button"
               className={`pb-2 transition-colors ${
                 activeTab === "upload"
-                  ? "border-b-2 border-[#d4a373] text-[#d4a373] font-semibold"
+                  ? "border-b-2 border-[#38bdf8] text-[#38bdf8] font-semibold"
                   : "text-slate-400 hover:text-slate-200"
               }`}
               onClick={() => setActiveTab("upload")}
@@ -428,7 +428,7 @@ export const SetupIngestorModal: React.FC<SetupIngestorModalProps> = ({
               type="button"
               className={`pb-2 transition-colors ${
                 activeTab === "paste"
-                  ? "border-b-2 border-[#d4a373] text-[#d4a373] font-semibold"
+                  ? "border-b-2 border-[#38bdf8] text-[#38bdf8] font-semibold"
                   : "text-slate-400 hover:text-slate-200"
               }`}
               onClick={() => setActiveTab("paste")}
@@ -449,7 +449,7 @@ export const SetupIngestorModal: React.FC<SetupIngestorModalProps> = ({
               onClick={() => fileInputRef.current?.click()}
               className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
                 isDragging
-                  ? "border-[#d4a373] bg-[#d4a373]/10"
+                  ? "border-[#38bdf8] bg-[#38bdf8]/10"
                   : "border-white/10 hover:border-white/20 bg-white/[0.02]"
               }`}
             >
@@ -481,7 +481,7 @@ export const SetupIngestorModal: React.FC<SetupIngestorModalProps> = ({
                 onChange={(e) => setRawText(e.target.value)}
                 placeholder="Paste JSON setup payload, INI file lines, or key: value setup specs here..."
                 rows={6}
-                className="w-full text-[11.5px] bg-black/40 border border-white/10 rounded-lg p-3 text-slate-200 focus:outline-none focus:border-[#d4a373] placeholder:text-slate-600"
+                className="w-full text-[11.5px] bg-black/40 border border-white/10 rounded-lg p-3 text-slate-200 focus:outline-none focus:border-[#38bdf8] placeholder:text-slate-600"
               />
               <div className="flex justify-end">
                 <button
@@ -517,8 +517,8 @@ export const SetupIngestorModal: React.FC<SetupIngestorModalProps> = ({
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-0.5">
-                    Setup: <span className="text-slate-200">{parsed.setupName}</span> •{" "}
-                    <span className="text-[#d4a373] font-medium">
+                    Setup: <span className="text-slate-200">{parsed.setupName}</span>  - {" "}
+                    <span className="text-[#38bdf8] font-medium">
                       {parsed.rawParameterCount} parameters extracted
                     </span>
                   </div>
@@ -544,7 +544,7 @@ export const SetupIngestorModal: React.FC<SetupIngestorModalProps> = ({
                     onClick={() => setSelectedGarageTab(i)}
                     className={`px-2.5 py-1 rounded text-[11px] transition-colors ${
                       selectedGarageTab === i
-                        ? "bg-[#d4a373]/15 text-[#d4a373] border border-[#d4a373]/30 font-medium"
+                        ? "bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30 font-medium"
                         : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
                     }`}
                   >

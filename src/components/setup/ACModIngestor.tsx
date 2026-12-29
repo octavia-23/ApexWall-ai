@@ -221,7 +221,7 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
           onClick={() => fileInputRef.current?.click()}
           className={`border border-dashed rounded-xl p-5 text-center cursor-pointer transition-all ${
             isDragging
-              ? "border-[#d4a373] bg-[#d4a373]/10 shadow-[0_0_20px_rgba(212,163,115,0.15)]"
+              ? "border-[#38bdf8] bg-[#38bdf8]/10 shadow-[0_0_20px_rgba(56, 189, 248, 0.15)]"
               : "border-white/10 hover:border-white/20 bg-white/[0.02] hover:bg-white/[0.04]"
           }`}
         >
@@ -246,7 +246,7 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
           />
 
           <div className="flex flex-col items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#d4a373]/10 border border-[#d4a373]/25 flex items-center justify-center text-[#d4a373]">
+            <div className="w-10 h-10 rounded-xl bg-[#38bdf8]/10 border border-[#38bdf8]/25 flex items-center justify-center text-[#38bdf8]">
               {isLoading || isDetecting ? (
                 <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -278,7 +278,7 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
                 type="button"
                 onClick={handleAutoDetect}
                 disabled={isDetecting || isLoading}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#d4a373]/15 hover:bg-[#d4a373]/25 border border-[#d4a373]/35 text-[#e5c29f] font-sans text-xs font-medium transition-all shadow-sm disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#38bdf8]/15 hover:bg-[#38bdf8]/25 border border-[#38bdf8]/35 text-[#e5c29f] font-sans text-xs font-medium transition-all shadow-sm disabled:opacity-50"
               >
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
@@ -310,7 +310,7 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
           </div>
 
           {detectStatus && (
-            <div className="mt-2.5 text-xs text-[#d4a373] bg-[#d4a373]/10 border border-[#d4a373]/20 rounded-lg p-2 font-sans">
+            <div className="mt-2.5 text-xs text-[#38bdf8] bg-[#38bdf8]/10 border border-[#38bdf8]/20 rounded-lg p-2 font-sans">
               {detectStatus}
             </div>
           )}
@@ -323,10 +323,10 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
         </div>
       ) : (
         /* Mod Ingested Active Card */
-        <div className="rounded-xl border border-[#d4a373]/30 bg-white/[0.03] p-3.5 relative overflow-hidden font-sans">
+        <div className="rounded-xl border border-[#38bdf8]/30 bg-white/[0.03] p-3.5 relative overflow-hidden font-sans">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#d4a373]/15 border border-[#d4a373]/30 flex items-center justify-center text-[#d4a373] font-bold text-xs flex-shrink-0 font-sans">
+              <div className="w-8 h-8 rounded-lg bg-[#38bdf8]/15 border border-[#38bdf8]/30 flex items-center justify-center text-[#38bdf8] font-bold text-xs flex-shrink-0 font-sans">
                 AC
               </div>
               <div>
@@ -355,7 +355,7 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
                       🎯 Target: <span className="font-mono">{currentMod.idealTyrePressures.front}</span> psi
                     </span>
                   )}
-                  <span className="text-[#d4a373] font-medium">
+                  <span className="text-[#38bdf8] font-medium">
                     🎛️ {currentMod.sliders.length} Custom Garage Sliders
                   </span>
                 </div>
@@ -366,7 +366,7 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
               <button
                 type="button"
                 onClick={() => setShowSlidersDrawer(!showSlidersDrawer)}
-                className="text-xs font-sans font-medium py-1 px-2.5 rounded-lg bg-[#d4a373]/15 border border-[#d4a373]/30 text-[#e5c29f] hover:bg-[#d4a373]/25 transition-colors"
+                className="text-xs font-sans font-medium py-1 px-2.5 rounded-lg bg-[#38bdf8]/15 border border-[#38bdf8]/30 text-[#e5c29f] hover:bg-[#38bdf8]/25 transition-colors"
               >
                 {showSlidersDrawer ? "Hide Sliders" : "Inspect Sliders"}
               </button>
@@ -386,7 +386,7 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
             <div className="mt-3 pt-3 border-t border-white/10 max-h-56 overflow-y-auto pr-1">
               <div className="text-[10.5px] font-sans text-slate-400 mb-2 uppercase tracking-wider flex items-center justify-between">
                 <span>Extracted setup.ini Garage Parameters</span>
-                <span className="font-mono">[MIN &bull; MAX &bull; STEP]</span>
+                <span className="font-mono">[MIN / MAX / STEP]</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {currentMod.sliders.map((s, idx) => (
@@ -398,7 +398,7 @@ export const ACModIngestor: React.FC<ACModIngestorProps> = ({
                       <span className="text-slate-500 mr-1.5">[{s.category}]</span>
                       <span className="text-slate-200">{s.name}</span>
                     </div>
-                    <span className="text-[#d4a373] flex-shrink-0 font-mono font-medium">
+                    <span className="text-[#38bdf8] flex-shrink-0 font-mono font-medium">
                       {s.min}..{s.max} (Δ{s.step})
                     </span>
                   </div>

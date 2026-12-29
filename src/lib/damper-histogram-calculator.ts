@@ -160,13 +160,21 @@ function extractCornerVelocities(
         velocities[corner][i] = raw != null ? Number((raw * scale).toFixed(1)) : 0;
       }
     } else {
+      // Check scale: Assetto Corsa exports suspension travel in meters (< 0.5m), while MoTeC/iRacing use mm.
+      let maxAbsSusp = 0;
+      for (let i = 0; i < Math.min(n, 200); i++) {
+        const s = Math.abs((points[i][suspKey] as number) || 0);
+        if (s > maxAbsSusp) maxAbsSusp = s;
+      }
+      const suspScale = maxAbsSusp > 0 && maxAbsSusp < 0.5 ? 1000 : 1;
+
       // Numerical differentiation of suspension travel position (mm)
       for (let i = 0; i < n; i++) {
         const curr = points[i];
         const prev = i > 0 ? points[i - 1] : curr;
         const dt = Math.max(0.005, curr.time - prev.time || 0.02);
-        const sCurr = (curr[suspKey] as number) ?? 0;
-        const sPrev = (prev[suspKey] as number) ?? 0;
+        const sCurr = ((curr[suspKey] as number) ?? 0) * suspScale;
+        const sPrev = ((prev[suspKey] as number) ?? 0) * suspScale;
         // Positive travel change = compression or extension depending on sim.
         // Standard motorsport pot convention: displacement decreases on compression -> dSusp/dt is negative (bump).
         const dSusp_dt = (sCurr - sPrev) / dt;

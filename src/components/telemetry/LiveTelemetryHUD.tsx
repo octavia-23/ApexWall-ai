@@ -21,7 +21,11 @@ export interface LiveTelemetryFrame {
   tyrePressures: { FL: number; FR: number; RL: number; RR: number }; // psi
 }
 
-export const LiveTelemetryHUD: React.FC = () => {
+export interface LiveTelemetryHUDProps {
+  isActive?: boolean;
+}
+
+export const LiveTelemetryHUD: React.FC<LiveTelemetryHUDProps> = ({ isActive = true }) => {
   const [activeSim, setActiveSim] = useState<"demo" | "bridge">("demo");
   const [selectedCircuit, setSelectedCircuit] = useState<"spa" | "monza" | "silverstone">("spa");
   const [speedUnit, setSpeedUnit] = useState<"kmh" | "mph">("kmh");
@@ -64,9 +68,9 @@ export const LiveTelemetryHUD: React.FC = () => {
     );
   }, [selectedCircuit]);
 
-  // Demo Simulation Engine (High precision 60Hz loop)
+  // Demo Simulation Engine (High precision 60Hz loop, paused when inactive)
   useEffect(() => {
-    if (activeSim !== "demo") return;
+    if (!isActive || activeSim !== "demo") return;
     setIsConnected(true);
     setBridgeStatus("Simulated 60Hz Rig Stream");
 
@@ -134,11 +138,11 @@ export const LiveTelemetryHUD: React.FC = () => {
     return () => {
       if (animRef.current) cancelAnimationFrame(animRef.current);
     };
-  }, [activeSim, selectedCircuit]);
+  }, [isActive, activeSim, selectedCircuit]);
 
   // WebSocket Live Rig Connection
   useEffect(() => {
-    if (activeSim !== "bridge") return;
+    if (!isActive || activeSim !== "bridge") return;
 
     setBridgeStatus("Connecting to ws://localhost:9001...");
     const ws = new WebSocket("ws://localhost:9001");
@@ -383,29 +387,24 @@ export const LiveTelemetryHUD: React.FC = () => {
 
       {/* Primary Cockpit Dash Cluster */}
       <div className="p-5 md:p-6 rounded-lg bg-[#090C12] border border-slate-800 relative overflow-hidden">
-        {/* Top Shift Lights (15 Sequential LEDs) */}
-        <div className="flex items-center justify-center gap-1.5 mb-6">
-          {Array.from({ length: 15 }).map((_, i) => {
-            const isActive = i < numActiveLeds;
-            const isGreen = i < 5;
-            const isRed = i >= 5 && i < 10;
-            const isBlue = i >= 10;
-
-            let colorClass = "bg-slate-800/80 border-slate-700/40";
-            if (isActive) {
-              if (isShiftPoint) colorClass = "bg-blue-400 border-white";
-              else if (isBlue) colorClass = "bg-blue-500 border-blue-400";
-              else if (isRed) colorClass = "bg-rose-500 border-rose-400";
-              else if (isGreen) colorClass = "bg-emerald-500 border-emerald-400";
-            }
-
-            return (
-              <div
-                key={i}
-                className={`w-3.5 md:w-5 h-2.5 rounded-sm border transition-colors duration-75 ${colorClass}`}
-              ></div>
-            );
-          })}
+        {/* RPM Shift Threshold Ribbon */}
+        <div className="flex items-center justify-between px-3 py-1.5 mb-6 rounded bg-slate-950/80 border border-slate-800/80 text-xs font-mono">
+          <div className="flex items-center gap-2">
+            <span className="text-slate-500 uppercase tracking-wider text-[10px]">ENGINE TELEMETRY</span>
+            <span className="text-slate-300 font-semibold">{frame.rpm} / {frame.maxRpm} RPM</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-500 text-[10px]">SHIFT POINT</span>
+            <span className={`text-[11px] px-2 py-0.5 rounded font-bold uppercase ${
+              isShiftPoint 
+                ? "bg-rose-500/20 text-rose-300 border border-rose-500/40" 
+                : rpmPct > 0.85 
+                ? "bg-amber-500/20 text-amber-300 border border-amber-500/30" 
+                : "text-slate-400"
+            }`}>
+              {isShiftPoint ? "SHIFT NOW" : `${Math.round(rpmPct * 100)}% LIMIT`}
+            </span>
+          </div>
         </div>
 
         {/* Center Main Cockpit Gauge Grid */}
@@ -436,19 +435,31 @@ export const LiveTelemetryHUD: React.FC = () => {
               <span className="font-mono text-xs text-slate-200 mt-1 font-semibold">{frame.brake}%</span>
             </div>
 
-            {/* Steering Wheel Graphic */}
-            <div className="flex flex-col items-center">
+            {/* Steering Angle Telemetry */}
+            <div className="flex flex-col items-center justify-between h-36 py-1">
               <span className="text-[10px] font-mono text-cyan-400 mb-1 font-bold">STEER</span>
-              <div className="w-20 h-40 flex flex-col items-center justify-center">
-                <div
-                  className="w-16 h-16 rounded-full border-4 border-slate-700 border-t-cyan-400 transition-transform duration-75 flex items-center justify-center relative"
-                  style={{ transform: `rotate(${frame.steer}deg)` }}
-                >
-                  <div className="w-2 h-2 rounded-full bg-cyan-400"></div>
-                </div>
-                <span className="font-mono text-xs text-slate-200 mt-3 font-semibold">
+              <div className="flex flex-col items-center gap-1.5 w-16">
+                <span className="font-mono text-xs text-slate-100 font-bold">
                   {frame.steer > 0 ? `+${frame.steer}°` : `${frame.steer}°`}
                 </span>
+                <div className="w-16 h-2 bg-slate-900 rounded-sm overflow-hidden relative border border-slate-800">
+                  <div
+                    className="absolute top-0 bottom-0 bg-cyan-400 transition-all duration-75"
+                    style={{
+                      left: frame.steer < 0 ? `${Math.max(0, 50 + (frame.steer / 120) * 50)}%` : "50%",
+                      width: `${Math.min(50, (Math.abs(frame.steer) / 120) * 50)}%`,
+                    }}
+                  ></div>
+                  <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-slate-600 -translate-x-1/2"></div>
+                </div>
+                <div className="flex justify-between w-full text-[9px] font-mono text-slate-500">
+                  <span>-L</span>
+                  <span>0</span>
+                  <span>+R</span>
+                </div>
+              </div>
+              <div className="text-[10px] font-mono text-slate-400">
+                {Math.abs(frame.steer) > 25 ? "TURNING" : "CENTER"}
               </div>
             </div>
           </div>
